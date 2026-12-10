@@ -213,7 +213,7 @@ const updateStatus = async (bookingId, field, value) => {
                           </p>
                         </div>
                       </TableCell>
-                      <TableCell>{new Date(booking.travelStartDate).toLocaleDateString()}</TableCell>
+                      <TableCell>{booking.travelStartDate ? new Date(booking.travelStartDate).toLocaleDateString() : booking.travelMonth === "flexible" ? "Flexible" : booking.travelMonth || "-"}</TableCell>
                       <TableCell>
                         <div>
                           <p className="font-bold">KES {booking.amount?.toLocaleString()}</p>
@@ -312,7 +312,18 @@ const updateStatus = async (bookingId, field, value) => {
                                   </div>
                                   <div>
                                     <p className="text-sm font-medium text-muted-foreground">Travel Dates</p>
-                                    <p>{new Date(booking.travelStartDate).toLocaleDateString()} - {new Date(booking.travelEndDate).toLocaleDateString()}</p>
+                                    <p>
+                                      {booking.travelStartDate
+                                        ? `${new Date(booking.travelStartDate).toLocaleDateString()} - ${booking.travelEndDate ? new Date(booking.travelEndDate).toLocaleDateString() : ""}`
+                                        : `Month: ${booking.travelMonth || "not given"}`}
+                                    </p>
+                                    {booking.estimateLow && (
+                                      <p>
+                                        Estimate: {booking.estimateCurrency} {Number(booking.estimateLow).toLocaleString()}–{Number(booking.estimateHigh).toLocaleString()} pp
+                                        {booking.residency ? ` · ${booking.residency}` : ""}
+                                        {booking.budgetTier ? ` · ${booking.budgetTier}` : ""}
+                                      </p>
+                                    )}
                                   </div>
                                    <div>
                                     <p className="text-sm font-medium text-muted-foreground">Guests</p>

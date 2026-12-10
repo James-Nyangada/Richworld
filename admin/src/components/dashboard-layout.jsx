@@ -20,16 +20,20 @@ import {
   ChevronRight,
   MoreVertical,
   LogOut,
+  Inbox,
+  Newspaper,
 } from "lucide-react"
 
 const sidebarItems = [
   { icon: Home, label: "Overview", href: "/super-admin/dashboard" },
   { icon: Calendar, label: "Bookings", href: "/super-admin/booking" },
+  { icon: Inbox, label: "Website Leads", href: "/super-admin/leads" },
   { icon: FileText, label: "Booking Voucher", href: "/super-admin/booking-voucher" },
   { icon: Package, label: "Manage Packages", href: "/super-admin/packages" },
   { icon: Plus, label: "Add Package", href: "/super-admin/packages/add" },
   { icon: MessageSquare, label: "Testimonials", href: "/super-admin/testimonials" },
   { icon: ImageIcon, label: "Gallery", href: "/super-admin/gallery" },
+  { icon: Newspaper, label: "Blog", href: "/super-admin/blog" },
   { icon: Settings, label: "Settings", href: "/super-admin/settings" },
 ]
 

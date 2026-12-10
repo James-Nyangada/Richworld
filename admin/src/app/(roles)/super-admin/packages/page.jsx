@@ -23,6 +23,7 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { PackageExtrasFields, ItineraryFields, normalizeExtras } from "@/components/package-extras-fields"
 import { Search, Filter, Edit, Trash2, Plus, MapPin, DollarSign, Calendar, Users, Star, Package } from "lucide-react"
 
 
@@ -79,7 +80,12 @@ export default function ManagePackagesPage() {
   // 🔹 Save edited package
   const saveEditedPackage = async () => {
     try {
-      const res = await axios.put(`${API}/api/packages/${editingPackage._id}`, editingPackage)
+      const payload = {
+        ...editingPackage,
+        ...normalizeExtras(editingPackage),
+        itinerary: (editingPackage.itinerary || []).filter((d) => d.day?.trim() || d.plan?.trim()),
+      }
+      const res = await axios.put(`${API}/api/packages/${editingPackage._id}`, payload)
       setPackages(packages.map((pkg) => (pkg._id === editingPackage._id ? res.data : pkg)))
       setIsEditDialogOpen(false)
       setEditingPackage(null)
@@ -349,7 +355,7 @@ export default function ManagePackagesPage() {
 
         {/* Edit Package Dialog */}
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-[85vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Edit Package</DialogTitle>
               <DialogDescription>Update package information</DialogDescription>
@@ -423,6 +429,16 @@ export default function ManagePackagesPage() {
                     className="min-h-[100px]"
                   />
                 </div>
+
+                <ItineraryFields
+                  value={editingPackage.itinerary}
+                  onChange={(itinerary) => setEditingPackage({ ...editingPackage, itinerary })}
+                />
+
+                <PackageExtrasFields
+                  value={editingPackage}
+                  onChange={(next) => setEditingPackage(next)}
+                />
 
                 <div className="flex justify-end space-x-2">
                   <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>

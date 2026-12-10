@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
+import { PackageExtrasFields, normalizeExtras } from "@/components/package-extras-fields"
 import { Plus, X, MapPin, DollarSign, Calendar, Hotel, FileText, Save, Upload, ImageIcon } from "lucide-react"
 
 export default function AddPackagePage() {
@@ -23,6 +24,7 @@ const [packageData, setPackageData] = useState({
     specialNotes: "",
   })
 
+  const [extras, setExtras] = useState({ description: "", priceUSD: "", days: "", featured: false, rates: [], faqs: [] })
   const [hotels, setHotels] = useState([{ name: "", price: "" }])
   const [itinerary, setItinerary] = useState([{ day: "", plan: "" }])
   const [newInclusion, setNewInclusion] = useState("")
@@ -132,6 +134,14 @@ const [packageData, setPackageData] = useState({
       formData.append("inclusions", JSON.stringify(packageData.inclusions))
       formData.append("exclusions", JSON.stringify(packageData.exclusions))
       formData.append("hotels", JSON.stringify(hotels))
+
+      const ex = normalizeExtras(extras)
+      formData.append("description", ex.description)
+      if (ex.priceUSD) formData.append("priceUSD", String(ex.priceUSD))
+      if (ex.days) formData.append("days", String(ex.days))
+      formData.append("featured", String(ex.featured))
+      formData.append("rates", JSON.stringify(ex.rates))
+      formData.append("faqs", JSON.stringify(ex.faqs))
 
       packageImages.forEach((img) => formData.append("images", img.file))
 
@@ -562,6 +572,19 @@ const [packageData, setPackageData] = useState({
                   className="min-h-[120px] resize-y border-2 focus:border-primary"
                 />
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Website: prices, rate table, FAQs */}
+          <Card>
+            <CardHeader>
+              <CardTitle>Website pricing &amp; FAQs</CardTitle>
+              <CardDescription>
+                Used for the package page price tables, the price estimate in the quote form, and the FAQ section
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <PackageExtrasFields value={extras} onChange={setExtras} />
             </CardContent>
           </Card>
 
