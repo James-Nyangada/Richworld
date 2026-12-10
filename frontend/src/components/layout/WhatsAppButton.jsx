@@ -1,20 +1,25 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { MessageCircle } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { whatsappLink } from "@/lib/site"
+import WhatsAppIcon from "@/components/packages/WhatsAppIcon"
+
+// Package pages have their own WhatsApp buttons (with the trip in the message),
+// and a fixed bar on mobile, so the floating button is not shown there.
+const PACKAGE_PAGE = /^\/packages\/[^/]+\/?$/
 
 export default function WhatsAppButton() {
-  const handleWhatsAppClick = () => {
-    const phoneNumber = "+254706770371" // Replace with actual business WhatsApp number
-    const message = "Hello! I'm interested in your safari packages. Can you help me plan my adventure?"
-    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`
-    window.open(whatsappUrl, "_blank")
-  }
+  const pathname = usePathname() || ""
+  if (PACKAGE_PAGE.test(pathname) || pathname.startsWith("/booking/thank-you")) return null
 
   return (
-    <motion.button
-      onClick={handleWhatsAppClick}
-      className="fixed bottom-6 right-6 z-50 bg-green-500 hover:bg-green-600 text-white rounded-lg p-5 shadow-lg hover:shadow-xl transition-all duration-300"
+    <motion.a
+      href={whatsappLink("Hello! I'm interested in your safari packages. Can you help me plan my adventure?")}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-placement="floating_button"
+      className="fixed bottom-6 right-6 z-50 bg-green-500 hover:bg-green-600 text-white rounded-full p-4 shadow-lg hover:shadow-xl"
       whileHover={{ scale: 1.1 }}
       whileTap={{ scale: 0.95 }}
       initial={{ opacity: 0, y: 100 }}
@@ -22,12 +27,7 @@ export default function WhatsAppButton() {
       transition={{ duration: 0.5, delay: 1 }}
       aria-label="Chat on WhatsApp"
     >
-      <MessageCircle size={24} />
-      <motion.div
-        className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"
-        animate={{ scale: [1, 1.2, 1] }}
-        transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY }}
-      />
-    </motion.button>
+      <WhatsAppIcon className="w-7 h-7" />
+    </motion.a>
   )
 }

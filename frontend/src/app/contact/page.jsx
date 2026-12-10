@@ -152,8 +152,12 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-800 mb-2">Contact Us</h4>
-                  <p className="text-gray-600">Call us: 0706770371</p>
-                  <p className="text-gray-600">Email: info@richworldsafaris.com</p>
+                  <p className="text-gray-600">
+                    Call us: <a href="tel:+254706770371" data-placement="contact_page" className="hover:text-blue-600 underline">+254 706 770 371</a>
+                  </p>
+                  <p className="text-gray-600">
+                    Email: <a href="mailto:info@richworldsafaris.com" data-placement="contact_page" className="hover:text-blue-600 underline">info@richworldsafaris.com</a>
+                  </p>
                 </div>
               </div>
 

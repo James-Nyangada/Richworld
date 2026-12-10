@@ -1,66 +1,55 @@
-import { ShieldCheck, Star, CreditCard } from "lucide-react";
+import { ShieldCheck, Star, MessageSquareQuote, CalendarCheck } from "lucide-react"
+import { yearsInBusiness } from "@/lib/site"
 
-export default function TrustBar() {
+/** Trust strip shown directly under the homepage banner. */
+export default function TrustBar({ reviewCount = 0, averageRating = null }) {
+  const years = yearsInBusiness()
   return (
-    <div className="w-full bg-black/40 backdrop-blur-sm py-6 border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16 opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
-          {/* KATO Placeholder */}
-          <div className="flex items-center gap-2 group cursor-default">
-            <ShieldCheck className="w-8 h-8 text-white/70 group-hover:text-blue-400 transition-colors" />
-            <div className="flex flex-col">
-              <span className="text-xl font-bold text-white leading-none">
-                KATO
-              </span>
-              <span className="text-[0.6rem] font-semibold text-gray-300 tracking-wider">
-                BONDED MEMBER
-              </span>
-            </div>
-          </div>
-
-          {/* TripAdvisor Placeholder */}
-          <div className="flex items-center gap-2 group cursor-default">
-            <div className="bg-white/20 backdrop-blur-md rounded-full p-1 group-hover:bg-[#00AA6C] transition-colors">
-              <Star className="w-6 h-6 text-white fill-current" />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xl font-bold text-white leading-none">
-                Tripadvisor
-              </span>
-              <span className="text-[0.6rem] font-semibold text-gray-300 tracking-wider">
-                TRAVELERS' CHOICE
-              </span>
-            </div>
-          </div>
-
-          {/* Payment Partners */}
-          <div className="flex items-center gap-4 border-l border-white/20 pl-8 md:ml-4">
-            <span className="text-sm font-medium text-gray-300 mr-2 hidden md:inline-block">
-              Secured by:
-            </span>
-
-            {/* Visa */}
-            <div className="font-bold text-2xl text-white/80 italic tracking-tighter hover:text-white transition-colors cursor-default">
-              VISA
-            </div>
-
-            {/* Mastercard */}
-            <div className="flex items-center justify-center hover:opacity-100 transition-opacity cursor-default">
-              <div className="w-8 h-5 bg-white/30 rounded relative overflow-hidden group-hover:bg-[#EB001B]">
-                <div className="absolute top-0 left-0 w-1/2 h-full bg-white/20 rounded-l group-hover:bg-[#F79E1B]"></div>
-              </div>
-              <span className="ml-1 font-bold text-white/80 text-sm group-hover:text-white">
-                Mastercard
-              </span>
-            </div>
-
-            {/* Pesapal */}
-            <div className="font-bold text-xl text-white/80 hover:text-[#2d9cdb] transition-colors cursor-default">
-              pesapal
-            </div>
+    <section aria-label="Why travellers trust us" className="bg-gray-900 text-white">
+      <div className="max-w-7xl mx-auto px-4 py-6 flex flex-wrap items-center justify-center lg:justify-between gap-x-10 gap-y-5 text-left">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="w-8 h-8 text-blue-300 shrink-0" />
+          <div>
+            <span className="block text-lg font-bold leading-none">KATO</span>
+            <span className="text-[0.65rem] font-semibold text-gray-300 tracking-wider">BONDED MEMBER</span>
           </div>
         </div>
+        <div className="flex items-center gap-2">
+          <span className="bg-[#00AA6C] rounded-full p-1"><Star className="w-5 h-5 text-white fill-current" /></span>
+          <div>
+            <span className="block text-lg font-bold leading-none">Tripadvisor</span>
+            <span className="text-[0.65rem] font-semibold text-gray-300 tracking-wider">TRAVELLERS&apos; CHOICE</span>
+          </div>
+        </div>
+        {reviewCount > 0 && (
+          <a href="/testimonials" className="flex items-center gap-2 hover:text-orange-200">
+            <MessageSquareQuote className="w-8 h-8 text-orange-300 shrink-0" />
+            <div>
+              <span className="block text-lg font-bold leading-none">
+                {reviewCount} review{reviewCount > 1 ? "s" : ""}
+                {averageRating ? ` · ${averageRating.toFixed(1)}★` : ""}
+              </span>
+              <span className="text-[0.65rem] font-semibold text-gray-300 tracking-wider">FROM OUR TRAVELLERS</span>
+            </div>
+          </a>
+        )}
+        {years > 0 && (
+          <div className="flex items-center gap-2">
+            <CalendarCheck className="w-8 h-8 text-green-300 shrink-0" />
+            <div>
+              <span className="block text-lg font-bold leading-none">{years}+ years</span>
+              <span className="text-[0.65rem] font-semibold text-gray-300 tracking-wider">IN BUSINESS</span>
+            </div>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold text-white/80 whitespace-nowrap">
+          <span className="font-medium text-gray-400">Pay by</span>
+          <span className="italic">VISA</span>
+          <span>Mastercard</span>
+          <span>pesapal</span>
+          <span>M-PESA</span>
+        </div>
       </div>
-    </div>
-  );
+    </section>
+  )
 }

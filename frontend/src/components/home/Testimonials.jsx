@@ -1,35 +1,11 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { useEffect, useState } from "react"
 import { Star } from "lucide-react"
 
-export default function Testimonials() {
-  const [testimonials, setTestimonials] = useState([])
-  const API = process.env.NEXT_PUBLIC_API_URL
-
-  useEffect(() => {
-    const fetchTestimonials = async () => {
-      try {
-        const res = await fetch(`${API}/api/testimonials/approved`)
-        const data = await res.json()
-        setTestimonials(data)
-      } catch (err) {
-        console.error("Error fetching testimonials:", err)
-      }
-    }
-    fetchTestimonials()
-  }, [])
-
-  if (!testimonials.length) {
-    return (
-      <section className="py-16 px-4 bg-gray-50">
-        <div className="max-w-7xl mx-auto text-center">
-          <p className="text-gray-600">No testimonials available</p>
-        </div>
-      </section>
-    )
-  }
+export default function Testimonials({ testimonials = [] }) {
+  // No reviews yet: hide the whole section instead of showing an empty message
+  if (!testimonials.length) return null
 
   // Show up to 6 testimonials in the grid
   const displayTestimonials = testimonials.slice(0, 6)
@@ -88,7 +64,7 @@ export default function Testimonials() {
                   {testimonial.title}
                 </h3>
                 <p className="text-gray-600 leading-relaxed italic">
-                  "{testimonial.comment}"
+                  &ldquo;{testimonial.comment}&rdquo;
                 </p>
               </div>
 

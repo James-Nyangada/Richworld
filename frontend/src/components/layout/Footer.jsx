@@ -1,58 +1,56 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Facebook, Twitter, Instagram, Youtube, Linkedin, TikTok, Clock10 } from "lucide-react"
+import { Facebook, Twitter, Instagram, Music2 } from "lucide-react"
+import { SITE, whatsappLink } from "@/lib/site"
+import WhatsAppIcon from "@/components/packages/WhatsAppIcon"
+
+const quickLinks = [
+  { name: "Home", href: "/" },
+  { name: "Packages", href: "/packages" },
+  { name: "Kenya resident offers", href: "/residents" },
+  { name: "Safaris for international visitors", href: "/packages?market=international" },
+  { name: "Trip finder", href: "/trip-finder" },
+  { name: "Best time to visit", href: "/best-time-to-visit" },
+  { name: "Blog", href: "/blog" },
+  { name: "About Us", href: "/about" },
+  { name: "Contact", href: "/contact" },
+]
+
+const socialLinks = [
+  { icon: Facebook, href: SITE.social.facebook, label: "Facebook" },
+  { icon: Twitter, href: SITE.social.x, label: "X (Twitter)" },
+  { icon: Instagram, href: SITE.social.instagram, label: "Instagram" },
+  { icon: Music2, href: SITE.social.tiktok, label: "TikTok" },
+]
+
+const fade = (delay) => ({
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, delay },
+  viewport: { once: true },
+})
 
 export default function Footer() {
-  const quickLinks = [
-    { name: "Home", href: "/" },
-    { name: "Packages", href: "/packages" },
-    { name: "About Us", href: "/about" },
-    { name: "Contact", href: "/contact" },
-  ]
-
-  const socialLinks = [
-    { icon: Facebook, href: "https://www.facebook.com/share/1Cn8UzFmVR/?mibextid=wwXIfr", label: "Facebook" },
-    { icon: Twitter, href: "https://x.com/rich_safaris", label: "Twitter" },
-    { icon: Instagram, href: "https://www.instagram.com/rich_worldsafaris", label: "Instagram" },
-    { icon: Clock10, href: "https://www.tiktok.com/@rich_worldsafaris?_t=ZS-8zgxzM63fXU&_r=1", label: "YouTube" },
-    
-  ]
+  const year = new Date().getFullYear()
 
   return (
     <footer className="bg-gray-50 border-t border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {/* About Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            viewport={{ once: true }}
-          >
+          <motion.div {...fade(0)}>
             <h3 className="text-lg font-semibold text-gray-900 mb-4">About Richworld Safaris</h3>
             <p className="text-gray-600 text-sm leading-relaxed">
-              Richworld Safaris provides smart, eco-friendly safari solutions, ensuring pure, safe adventures for
-              travelers, families, and communities across Africa.
-              MAGIC REDEFINED
+              Kenya and Tanzania safaris, beach holidays and holidays abroad. Resident prices in KES, international prices in USD.
             </p>
           </motion.div>
 
-          {/* Quick Links */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            viewport={{ once: true }}
-          >
+          <motion.div {...fade(0.1)}>
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Links</h3>
             <ul className="space-y-2">
               {quickLinks.map((link) => (
                 <li key={link.name}>
-                  <a
-                    href={link.href}
-                    className="text-gray-600 hover:text-blue-600 text-sm transition-colors duration-200"
-                  >
+                  <a href={link.href} className="text-gray-600 hover:text-blue-600 text-sm transition-colors duration-200">
                     {link.name}
                   </a>
                 </li>
@@ -60,38 +58,45 @@ export default function Footer() {
             </ul>
           </motion.div>
 
-          {/* Contact Info */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            viewport={{ once: true }}
-          >
+          <motion.div {...fade(0.2)}>
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact Us</h3>
             <div className="space-y-2 text-sm text-gray-600">
-              <p>Phone: +254706770371</p>
-              <p>Address: P.O. Box 823, Thika, Kenya</p>
-              <p>Email: info@richworldsafaris.com</p>
-              <p>Website: www.richworldsafaris.com</p>
-              <button className="mt-3 bg-green-500 hover:bg-green-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200"  onClick={() => (window.location.href = "https://wa.me/+254706770371?text=Hello! I'm interested in your safari packages. Can you help me plan my adventure")}>
+              <p>
+                Phone:{" "}
+                <a href={`tel:${SITE.phone}`} data-placement="footer" className="hover:text-blue-600">
+                  {SITE.phoneDisplay}
+                </a>
+              </p>
+              <p>
+                Email:{" "}
+                <a href={`mailto:${SITE.email}`} data-placement="footer" className="hover:text-blue-600">
+                  {SITE.email}
+                </a>
+              </p>
+              <p>Address: {SITE.address.street}, {SITE.address.locality}, {SITE.address.countryName}</p>
+              <p>Hours: {SITE.openingHours}</p>
+              <a
+                href={whatsappLink("Hello! I'm interested in your safari packages. Can you help me plan my adventure?")}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-placement="footer"
+                className="mt-3 inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200"
+              >
+                <WhatsAppIcon className="w-4 h-4" />
                 WhatsApp Chat
-              </button>
+              </a>
             </div>
           </motion.div>
 
-          {/* Connect Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            viewport={{ once: true }}
-          >
+          <motion.div {...fade(0.3)}>
             <h3 className="text-lg font-semibold text-gray-900 mb-4">Connect</h3>
             <div className="flex space-x-3 mb-4">
               {socialLinks.map((social) => (
                 <a
                   key={social.label}
                   href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="text-gray-400 hover:text-blue-600 transition-colors duration-200"
                   aria-label={social.label}
                 >
@@ -99,48 +104,28 @@ export default function Footer() {
                 </a>
               ))}
             </div>
-            {/* <div>
-              <p className="text-sm font-medium text-gray-900 mb-2">Newsletter Signup</p>
-              <div className="flex">
-                <input
-                  type="email"
-                  placeholder="Your email"
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-l-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                />
-                <button className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-r-md text-sm font-medium transition-colors duration-200">
-                  Join
-                </button>
-              </div>
-            </div> */}
+            <a href="/booking" className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium">
+              {SITE.cta}
+            </a>
           </motion.div>
         </div>
 
-        {/* Bottom Section */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.4 }}
-          viewport={{ once: true }}
-          className="mt-8 pt-8 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center"
-        >
-          <div className="flex items-center mb-4 md:mb-0">
-             <img src="/richworld-4.png" alt="Richworld Safaris" className="h-[100px] w-auto" />
-          </div>
-          <div className="flex space-x-6 text-sm text-gray-600">
-            <span>© 2025 Richworld Safaris</span>
-            <a href="#" className="hover:text-blue-600 transition-colors duration-200">
+        <div className="mt-8 pt-8 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
+          <img src="/richworld-4.png" alt="Richworld Safaris" className="h-[100px] w-auto" />
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-600">
+            {/* The year updates automatically */}
+            <span suppressHydrationWarning>© {year} Richworld Safaris</span>
+            <a href="/privacy" className="hover:text-blue-600 transition-colors duration-200">
               Privacy Policy
             </a>
-            <div>
-              <span>Designed by </span>
-            <a href="https://estetica-agency.com" className="hover:text-blue-600 transition-colors duration-200">
-              Estetica Agency
-            </a>
-            </div>
-            
+            <span>
+              Designed by{" "}
+              <a href="https://estetica-agency.com" className="hover:text-blue-600 transition-colors duration-200">
+                Estetica Agency
+              </a>
+            </span>
           </div>
-        </motion.div>
-
+        </div>
       </div>
     </footer>
   )

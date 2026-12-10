@@ -1,47 +1,11 @@
 "use client"
 import { motion } from "framer-motion"
 
-export default function BestDeals() {
-  const deals = [
-    {
-      id: 1,
-      title: "watamu deals",
-      description: "Discover Watamu: Your Ultimate Beach Getaway Awaits.",
-      image: "/image-12.jpg",
-      size: "small",
-    },
-    {
-      id: 2,
-      title: "Tanzania Moshi Deals",
-      description: "Experience the Magic of Tanzania: Safaris, Beaches, and More.",
-      image: "/tanzania-serengeti-safari-landscape.png",
-      size: "small",
-      badge: "BEST SAFARIS",
-    },
-    {
-      id: 3,
-      title: "Masai Mara Deals",
-      description: "Masaai Mara: Where Wildlife Dreams Come True.",
-      image: "/maasai-mara-wildlife-safari-scene.png",
-      size: "small",
-    },
-    {
-      id: 4,
-      title: "Dubai Deals",
-      description: "Explore Dubai's Wonders with Unbeatable Deals.",
-      image: "/amboseli-elephant-safari-kilimanjaro.png",
-      size: "large",
-    },
-    {
-      id: 5,
-      title: "Cruises",
-      description: "UNWIND, EXPLORE, AND SAIL TO NEW HORIZONS.",
-      image: "/samburu-cultural-safari-experience.png",
-      size: "large",
-    },
-  ]
-
-  const categories = ["LOCAL", "LOCAL", "LOCAL", "MIDDLE EAST", "INTERNATIONAL", "USA", "SAFARI PACKAGES"]
+// Each card opens its own package page. The homepage resolves `href` from the live
+// package list (see DEALS in app/page.jsx); a card without a matching package goes
+// to the quote form with that trip filled in.
+export default function BestDeals({ deals = [] }) {
+  if (!deals.length) return null
 
   return (
     <section className="py-16 px-4 bg-white">
@@ -62,8 +26,9 @@ export default function BestDeals() {
           {/* Top Row - 3 small cards */}
           <div className="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             {deals.slice(0, 3).map((deal, index) => (
-              <motion.div
+              <motion.a
                 key={deal.id}
+                href={deal.href}
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
@@ -91,19 +56,17 @@ export default function BestDeals() {
                   <h3 className="text-white text-2xl font-bold mb-4 leading-snug drop-shadow-md">{deal.title}</h3>
                   
                   <div>
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                    <span
                       className="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors duration-300 flex items-center gap-2"
                     >
-                      <span>Book Now</span>
+                      <span>{deal.cta || "View trip"}</span>
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                       </svg>
-                    </motion.button>
+                    </span>
                   </div>
                 </div>
-              </motion.div>
+              </motion.a>
             ))}
           </div>
 
@@ -111,8 +74,9 @@ export default function BestDeals() {
           {/* Bottom Row - 2 large cards */}
           <div className="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-6">
             {deals.slice(3, 5).map((deal, index) => (
-              <motion.div
+              <motion.a
                 key={deal.id}
+                href={deal.href}
                 initial={{ opacity: 0, y: 50 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: (index + 3) * 0.1 }}
@@ -132,19 +96,17 @@ export default function BestDeals() {
                   <h3 className="text-white text-3xl font-bold mb-4 leading-snug drop-shadow-md">{deal.title}</h3>
                   
                   <div>
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                    <span
                       className="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors duration-300 flex items-center gap-2"
                     >
-                      <span>Book Now</span>
+                      <span>{deal.cta || "View trip"}</span>
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                       </svg>
-                    </motion.button>
+                    </span>
                   </div>
                 </div>
-              </motion.div>
+              </motion.a>
             ))}
           </div>
         </div>

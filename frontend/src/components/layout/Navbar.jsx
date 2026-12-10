@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Menu, X } from "lucide-react"
 import { usePathname } from "next/navigation"
+import { SITE } from "@/lib/site"
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -28,6 +29,7 @@ export default function Navbar() {
     { name: "About Us", href: "/about" },
     { name: "Packages and Tours", href: "/packages" },
     { name: "Gallery", href: "/gallery" },
+    { name: "Blog", href: "/blog" },
     { name: "Contact Us", href: "/contact" },
   ]
 
@@ -52,7 +54,9 @@ export default function Navbar() {
             transition={{ delay: 0.1 }}
             className="flex-shrink-0"
           >
-            <img src="/richworld-4.png" alt="Richworld Safaris" className="h-[100px] w-auto" />
+            <a href="/" aria-label="Richworld Safaris home">
+              <img src="/richworld-4.png" alt="Richworld Safaris" className="h-[100px] w-auto" />
+            </a>
           </motion.div>
 
           {/* Desktop Navigation */}
@@ -80,15 +84,17 @@ export default function Navbar() {
             transition={{ delay: 0.2 }}
             className="hidden lg:block"
           >
-            <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200" onClick={() => (window.location.href = "/booking")}>
-              Book Your Trip Today
-            </button>
+            <a href="/booking" className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200">
+              {SITE.cta}
+            </a>
           </motion.div>
 
           {/* Mobile menu button */}
           <div className="lg:hidden">
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
               className={`p-2 rounded-md ${textColorClass}`}
             >
               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -127,9 +133,9 @@ export default function Navbar() {
                 transition={{ delay: navLinks.length * 0.1 }}
                 className="px-3 py-2"
               >
-                <button className="w-full bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200">
-                  Book Your Trip Today
-                </button>
+                <a href="/booking" className="block text-center w-full bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200">
+                  {SITE.cta}
+                </a>
               </motion.div>
             </div>
           </motion.div>

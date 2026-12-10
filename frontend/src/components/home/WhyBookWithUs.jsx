@@ -22,7 +22,7 @@ export default function WhyBookWithUs() {
   ]
 
   return (
-    <section className="py-16 px-4 bg-white">
+    <section className="py-16 px-4 bg-white overflow-x-hidden">
       <div className="max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-2 gap-12 items-start mb-16">
           {/* Left side - Heading */}
