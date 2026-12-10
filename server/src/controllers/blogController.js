@@ -7,6 +7,14 @@ exports.createBlog = async (req, res) => {
     console.log("Body received:", req.body);
 
     const { title, subtitle, category, content, date } = req.body;
+    let relatedPackages = req.body.relatedPackages || [];
+    if (typeof relatedPackages === "string") {
+      try {
+        relatedPackages = JSON.parse(relatedPackages);
+      } catch {
+        relatedPackages = relatedPackages.split(",").map((s) => s.trim()).filter(Boolean);
+      }
+    }
 
     // ✅ Cloudinary URLs are available at `file.path`
     const featuredImage = req.files?.blogImage
@@ -28,6 +36,7 @@ exports.createBlog = async (req, res) => {
       category,
       content,
       date,
+      relatedPackages,
       featuredImage,   // ✅ Cloudinary URL
       secondaryImage,  // ✅ Cloudinary URL
     });

@@ -1,4 +1,5 @@
 const Booking = require("../models/Booking")
+const Lead = require("../models/Lead")
 const { sendBookingConfirmation, sendBookingNotification, sendPaymentLinkEmail } = require("../utilities/emailService")
 const PaystackService = require("../services/paystackService")
 
@@ -20,6 +21,10 @@ exports.createBooking = async (req, res) => {
     // Ensure amount is present if needed for payment
     // In a real app, amount should be calculated on server based on package
     
+    // "quote" = request from the website's quote form: no payment is taken yet,
+    // the team replies with a confirmed price and a deposit link.
+    const isQuote = paymentPreference === 'quote';
+
     const booking = new Booking({
         ...bookingData,
         amount: amount, // Assumes frontend sends amount, or calculate here
@@ -28,6 +33,13 @@ exports.createBooking = async (req, res) => {
     })
     
     await booking.save()
+
+    if (bookingData.leadId) {
+      Lead.findOneAndUpdate(
+        { clientId: bookingData.leadId },
+        { $set: { status: 'submitted', bookingId: booking.bookingId } }
+      ).catch((err) => console.error("Lead update failed:", err.message));
+    }
 
     // Send standard booking emails — staggered to respect Resend 2 req/s rate limit
     const delay = (ms) => new Promise(r => setTimeout(r, ms));
@@ -46,7 +58,7 @@ exports.createBooking = async (req, res) => {
         console.log(`✅ Admin notification sent to ${process.env.COMPANY_EMAIL}`);
       } catch (err) { console.error("Admin Email Failed:", err.message); }
 
-      if (paymentPreference !== 'pay-now') {
+      if (paymentPreference !== 'pay-now' && !isQuote) {
         await delay(1500);
         const serverUrl = process.env.API_BASE_URL || `http://localhost:${process.env.PORT || 4000}`;
         const paymentLink = `${serverUrl}/api/bookings/${booking._id}/pay`;
@@ -85,6 +97,11 @@ exports.createBooking = async (req, res) => {
                 booking 
             })
         }
+    } else if (isQuote) {
+        return res.status(201).json({
+            message: "Quote request received.",
+            booking
+        })
     } else {
         // Pay Later: response sent immediately, payment link email handled by staggered queue above
         return res.status(201).json({ 

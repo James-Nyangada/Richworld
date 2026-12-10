@@ -4,6 +4,7 @@ const {
   bookingConfirmationTemplate,
   bookingNotificationTemplate,
   paymentLinkTemplate,
+  isQuoteRequest,
 } = require("./emailTemplates");
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -14,7 +15,7 @@ async function sendBookingConfirmation(to, booking) {
   const { error } = await resend.emails.send({
     from: FROM_ADDRESS,
     to,
-    subject: "Booking Confirmation — " + booking.selectedPackage,
+    subject: (isQuoteRequest(booking) ? "We've received your quote request — " : "Booking Confirmation — ") + booking.selectedPackage,
     html: bookingConfirmationTemplate(booking),
   });
 
@@ -29,7 +30,7 @@ async function sendBookingNotification(to, booking) {
   const { error } = await resend.emails.send({
     from: FROM_ADDRESS,
     to,
-    subject: "New Booking — " + booking.selectedPackage,
+    subject: (isQuoteRequest(booking) ? "New Quote Request — " : "New Booking — ") + booking.selectedPackage,
     html: bookingNotificationTemplate(booking),
   });
 

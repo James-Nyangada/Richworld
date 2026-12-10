@@ -16,6 +16,7 @@ const bookingRoutes = require("./routes/bookingRoutes")
 const mpesaRoutes = require("./routes/mpesaRoutes");
 const galleryRoutes = require("./routes/galleryRoutes");
 const bookingVoucherRoutes = require("./routes/bookingVoucherRoutes");
+const leadRoutes = require("./routes/leadRoutes");
 
 
 
@@ -74,6 +75,7 @@ app.use("/api/bookings", bookingRoutes);
 app.use("/api/mpesa", mpesaRoutes);
 app.use("/api/gallery", galleryRoutes);
 app.use("/api/booking-vouchers", bookingVoucherRoutes);
+app.use("/api/leads", leadRoutes);
 app.use("/api", require("./routes/paymentRoutes")); // Specific paths defined in router
 
 

@@ -11,6 +11,8 @@ const BlogSchema = new mongoose.Schema(
     featuredImage: { type: String },
     secondaryImage: { type: String },
     slug: { type: String, unique: true, index: true }, // 👈 slug field
+    // Slugs of the packages this article should link to
+    relatedPackages: { type: [String], default: [] },
   },
   { timestamps: true }
 );

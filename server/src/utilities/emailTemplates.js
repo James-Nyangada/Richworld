@@ -102,6 +102,63 @@ function baseLayout(title, bodyContent, { showSignature = true } = {}) {
 </html>`;
 }
 
+// ─── Helper: escape visitor-supplied text before putting it in HTML ───────
+function esc(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+const DATE_FMT = { weekday: "short", year: "numeric", month: "long", day: "numeric" };
+
+function validDate(value) {
+  const d = value ? new Date(value) : null;
+  return d && !Number.isNaN(d.getTime()) ? d : null;
+}
+
+// Quote requests from the website give a travel month, not exact dates
+function isQuoteRequest(booking) {
+  return !validDate(booking.travelStartDate) && !!booking.travelMonth;
+}
+
+function travelWhen(booking) {
+  const start = validDate(booking.travelStartDate);
+  const end = validDate(booking.travelEndDate);
+  if (start) {
+    const s = start.toLocaleDateString("en-US", DATE_FMT);
+    return end ? `${s} — ${end.toLocaleDateString("en-US", DATE_FMT)}` : s;
+  }
+  if (booking.travelMonth) {
+    const [y, m] = String(booking.travelMonth).split("-").map(Number);
+    if (y && m) {
+      const label = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+      return `${label} (exact dates to be agreed)`;
+    }
+  }
+  return "To be confirmed";
+}
+
+function priceRow(booking) {
+  if (booking.estimateLow && booking.estimateHigh) {
+    const cur = esc(booking.estimateCurrency || "KES");
+    return detailRow(
+      "Estimate",
+      `About ${cur} ${Number(booking.estimateLow).toLocaleString()}–${Number(booking.estimateHigh).toLocaleString()} per person`
+    );
+  }
+  return booking.amount ? detailRow("Amount", `KES ${Number(booking.amount).toLocaleString()}`) : "";
+}
+
+function quoteRows(booking) {
+  const tiers = { budget: "Budget", midrange: "Mid-range", luxury: "Luxury" };
+  return [
+    booking.residency ? detailRow("Traveller type", booking.residency === "resident" ? "Kenya resident" : "International visitor") : "",
+    booking.budgetTier ? detailRow("Comfort level", tiers[booking.budgetTier] || booking.budgetTier) : "",
+  ].join("");
+}
+
 // ─── Helper: detail row for booking tables ────────────────────────────────
 function detailRow(label, value) {
   return `
@@ -110,7 +167,7 @@ function detailRow(label, value) {
         ${label}
       </td>
       <td style="padding:10px 14px; font-size:14px; color:#2d2d2d; font-weight:500; border-bottom:1px solid #f0ebe3;">
-        ${value}
+        ${esc(value)}
       </td>
     </tr>`;
 }
@@ -119,16 +176,15 @@ function detailRow(label, value) {
 // 1) BOOKING CONFIRMATION — sent to customer
 // ═══════════════════════════════════════════════════════════════════════════
 function bookingConfirmationTemplate(booking) {
-  const travelStart = new Date(booking.travelStartDate).toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "long", day: "numeric" });
-  const travelEnd = new Date(booking.travelEndDate).toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "long", day: "numeric" });
+  const quote = isQuoteRequest(booking);
 
   const body = `
     <!-- Greeting -->
     <h1 style="font-family:Georgia,'Times New Roman',serif; font-size:24px; color:#1a1a2e; margin:0 0 8px 0;">
-      Booking Confirmed ✨
+      ${quote ? "We've received your quote request ✨" : "Booking Confirmed ✨"}
     </h1>
     <p style="font-size:15px; color:#555; line-height:24px; margin:0 0 24px 0;">
-      Hello <strong>${booking.fullName}</strong>, thank you for choosing Richworld Safaris! Your adventure awaits.
+      Hello <strong>${esc(booking.fullName)}</strong>, thank you for choosing Richworld Safaris! Your adventure awaits.
     </p>
 
     <!-- Divider -->
@@ -139,28 +195,31 @@ function bookingConfirmationTemplate(booking) {
       <tr>
         <td style="padding:20px 24px; text-align:center;">
           <div style="font-size:11px; color:#c9a84c; font-weight:700; letter-spacing:3px; text-transform:uppercase; margin-bottom:6px;">YOUR PACKAGE</div>
-          <div style="font-size:20px; font-weight:700; color:#1a1a2e; font-family:Georgia,'Times New Roman',serif;">${booking.selectedPackage}</div>
+          <div style="font-size:20px; font-weight:700; color:#1a1a2e; font-family:Georgia,'Times New Roman',serif;">${esc(booking.selectedPackage)}</div>
         </td>
       </tr>
     </table>
 
     <!-- Booking details table -->
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #f0ebe3; border-radius:8px; overflow:hidden;">
-      ${detailRow("Booking ID", booking.bookingId || booking._id)}
+      ${detailRow(quote ? "Reference" : "Booking ID", booking.bookingId || booking._id)}
       ${detailRow("Full Name", booking.fullName)}
       ${detailRow("Email", booking.email)}
       ${detailRow("Phone", booking.phone)}
-      ${detailRow("Travel Dates", `${travelStart} — ${travelEnd}`)}
+      ${detailRow(quote ? "Travel Month" : "Travel Dates", travelWhen(booking))}
       ${detailRow("Adults", booking.numberOfAdults)}
       ${detailRow("Children", booking.numberOfChildren || 0)}
-      ${booking.amount ? detailRow("Amount", `KES ${Number(booking.amount).toLocaleString()}`) : ""}
+      ${quoteRows(booking)}
+      ${priceRow(booking)}
       ${booking.specialRequests ? detailRow("Special Requests", booking.specialRequests) : ""}
     </table>
 
     <!-- Call to action note -->
     <div style="margin-top:28px; padding:20px 24px; background:#f0fdf4; border-left:4px solid #16a34a; border-radius:0 8px 8px 0;">
       <p style="margin:0; font-size:14px; color:#166534; line-height:22px;">
-        🎉 We've received your booking and our team will be in touch shortly to finalise the details.
+        ${quote
+          ? "🎉 A Richworld travel consultant will reply within 24 hours on WhatsApp and email with a confirmed price. To secure your trip you pay a 20% deposit by card or Pesapal (M-Pesa accepted); the balance is due 30 days before travel."
+          : "🎉 We've received your booking and our team will be in touch shortly to finalise the details."}
       </p>
     </div>
 
@@ -176,12 +235,11 @@ function bookingConfirmationTemplate(booking) {
 // 2) BOOKING NOTIFICATION — sent to company/admin
 // ═══════════════════════════════════════════════════════════════════════════
 function bookingNotificationTemplate(booking) {
-  const travelStart = new Date(booking.travelStartDate).toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "long", day: "numeric" });
-  const travelEnd = new Date(booking.travelEndDate).toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "long", day: "numeric" });
+  const quote = isQuoteRequest(booking);
 
   const body = `
     <h1 style="font-family:Georgia,'Times New Roman',serif; font-size:22px; color:#1a1a2e; margin:0 0 8px 0;">
-      📩 New Booking Received
+      📩 ${quote ? "New Quote Request" : "New Booking Received"}
     </h1>
     <p style="font-size:14px; color:#555; line-height:22px; margin:0 0 24px 0;">
       A new booking has been submitted. Details below:
@@ -193,10 +251,11 @@ function bookingNotificationTemplate(booking) {
       ${detailRow("Email", booking.email)}
       ${detailRow("Phone", booking.phone)}
       ${detailRow("Package", booking.selectedPackage)}
-      ${detailRow("Travel Dates", `${travelStart} — ${travelEnd}`)}
+      ${detailRow(quote ? "Travel Month" : "Travel Dates", travelWhen(booking))}
       ${detailRow("Adults", booking.numberOfAdults)}
       ${detailRow("Children", booking.numberOfChildren || 0)}
-      ${booking.amount ? detailRow("Amount", `KES ${Number(booking.amount).toLocaleString()}`) : ""}
+      ${quoteRows(booking)}
+      ${priceRow(booking)}
       ${detailRow("Payment Status", booking.paymentStatus || "pending")}
       ${booking.specialRequests ? detailRow("Special Requests", booking.specialRequests) : ""}
     </table>
@@ -215,14 +274,14 @@ function bookingNotificationTemplate(booking) {
 // 3) PAYMENT LINK — sent to customer (Pay Later)
 // ═══════════════════════════════════════════════════════════════════════════
 function paymentLinkTemplate(booking, paymentLink) {
-  const travelStart = new Date(booking.travelStartDate).toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "long", day: "numeric" });
+  const travelStart = travelWhen(booking);
 
   const body = `
     <h1 style="font-family:Georgia,'Times New Roman',serif; font-size:24px; color:#1a1a2e; margin:0 0 8px 0;">
       Complete Your Payment 💳
     </h1>
     <p style="font-size:15px; color:#555; line-height:24px; margin:0 0 24px 0;">
-      Hello <strong>${booking.fullName}</strong>, thank you for booking <strong>${booking.selectedPackage}</strong>. To secure your spot, please complete your payment below.
+      Hello <strong>${esc(booking.fullName)}</strong>, thank you for booking <strong>${esc(booking.selectedPackage)}</strong>. To secure your spot, please complete your payment below.
     </p>
 
     <!-- Divider -->
@@ -313,6 +372,7 @@ function verificationCodeTemplate(code) {
 }
 
 module.exports = {
+  isQuoteRequest,
   bookingConfirmationTemplate,
   bookingNotificationTemplate,
   paymentLinkTemplate,

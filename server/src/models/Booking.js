@@ -37,13 +37,38 @@ const bookingSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    // Exact dates are optional: quote requests only ask for a travel month
     travelStartDate: {
       type: Date,
-      required: true,
     },
     travelEndDate: {
       type: Date,
-      required: true,
+    },
+    travelMonth: {
+      type: String, // "YYYY-MM"
+    },
+    packageSlug: {
+      type: String,
+    },
+    residency: {
+      type: String,
+      enum: ["resident", "non-resident"],
+    },
+    budgetTier: {
+      type: String,
+      enum: ["budget", "midrange", "luxury"],
+    },
+    estimateLow: {
+      type: Number,
+    },
+    estimateHigh: {
+      type: Number,
+    },
+    estimateCurrency: {
+      type: String, // "KES" | "USD"
+    },
+    leadId: {
+      type: String, // links back to the partial quote (Lead) this booking came from
     },
     specialRequests: {
       type: String,

@@ -16,6 +16,12 @@ exports.createPackage = async (req, res) => {
       hotels,
       itinerary,
       specialNotes,
+      description,
+      priceUSD,
+      days,
+      featured,
+      rates,
+      faqs,
     } = req.body;
 
     let uploadedImages = [];
@@ -53,6 +59,12 @@ exports.createPackage = async (req, res) => {
       hotels: hotels ? JSON.parse(hotels) : [],
       itinerary: itinerary ? JSON.parse(itinerary) : [],
       specialNotes,
+      description,
+      priceUSD: priceUSD ? Number(priceUSD) : undefined,
+      days: days ? Number(days) : undefined,
+      featured: featured === true || featured === "true",
+      rates: rates ? JSON.parse(rates) : [],
+      faqs: faqs ? JSON.parse(faqs) : [],
       images: uploadedImages,
     });
 
