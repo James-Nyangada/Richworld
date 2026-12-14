@@ -28,7 +28,7 @@ export default function PhoneField({ id = "phone", label, code, number, onCodeCh
   return (
     <div>
       {label && (
-        <label htmlFor={id} className="block text-gray-700 font-medium mb-2">
+        <label htmlFor={id} className="field-label">
           {label}
         </label>
       )}
@@ -37,7 +37,7 @@ export default function PhoneField({ id = "phone", label, code, number, onCodeCh
           aria-label="Country code"
           value={code}
           onChange={(e) => onCodeChange(e.target.value)}
-          className="w-36 shrink-0 px-3 py-3 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+          className="w-32 shrink-0 sm:w-40 px-3 py-3 border border-gray-300 rounded-[3px] bg-white focus:outline-none focus:ring-1 focus:border-orange-500 focus:ring-orange-500"
         >
           {COUNTRY_CODES.map((c) => (
             <option key={c.code} value={c.code}>
@@ -54,7 +54,7 @@ export default function PhoneField({ id = "phone", label, code, number, onCodeCh
           onChange={(e) => onNumberChange(e.target.value)}
           onBlur={onBlur}
           placeholder={code === "+254" ? "712 345 678" : "Phone number"}
-          className="flex-1 min-w-0 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
+          className="flex-1 min-w-0 px-4 py-3 border border-gray-300 rounded-[3px] focus:outline-none focus:ring-1 focus:border-orange-500 focus:ring-orange-500"
           required={required}
         />
       </div>

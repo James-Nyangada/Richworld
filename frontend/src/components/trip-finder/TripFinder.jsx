@@ -5,6 +5,7 @@ import { getDays, tripType } from "@/lib/packages"
 import { fromPrice } from "@/lib/pricing"
 import { track } from "@/lib/track"
 import { SITE } from "@/lib/site"
+import SectionHeading from "@/components/ui/SectionHeading"
 import PackageCard from "@/components/packages/PackageCard"
 
 const QUESTIONS = [
@@ -91,9 +92,9 @@ export default function TripFinder({ packages }) {
     const market = answers.residency === "resident" ? "resident" : "international"
     return (
       <div>
-        <h2 className="text-2xl font-bold text-gray-900 mb-6">Your best matches</h2>
+        <SectionHeading title="Your Best Matches" className="mb-12" />
         {results.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+          <div className="grid gap-[30px] md:grid-cols-2 lg:grid-cols-3 mb-12">
             {results.map((p) => (
               <PackageCard key={p.slug} pkg={p} currency={currency} />
             ))}
@@ -101,8 +102,8 @@ export default function TripFinder({ packages }) {
         ) : (
           <p className="text-gray-700 mb-8">We&apos;ll design a trip for you. Tell us what you have in mind.</p>
         )}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <a href={`/booking?market=${market}`} className="bg-orange-500 hover:bg-orange-600 text-white px-8 py-3.5 rounded-lg font-bold text-center">
+        <div className="flex flex-wrap justify-center gap-3">
+          <a href={`/booking?market=${market}`} className="btn-primary">
             {SITE.cta}
           </a>
           <button
@@ -111,7 +112,7 @@ export default function TripFinder({ packages }) {
               setAnswers({})
               setIndex(0)
             }}
-            className="border border-gray-300 px-8 py-3.5 rounded-lg font-semibold"
+            className="btn-outline"
           >
             Start again
           </button>
@@ -122,16 +123,17 @@ export default function TripFinder({ packages }) {
 
   const q = QUESTIONS[index]
   return (
-    <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 md:p-10">
-      <p className="text-sm text-gray-500 mb-1">Question {index + 1} of {QUESTIONS.length}</p>
-      <h2 className="text-2xl font-bold text-gray-900 mb-6">{q.title}</h2>
+    <div className="mx-auto max-w-[832px] bg-white p-6 shadow-[0_2px_14px_rgba(0,0,0,0.14)] md:p-12">
+      <div aria-hidden="true" className="mb-7 flex gap-2">{QUESTIONS.map((item, i) => <span key={item.key} className={`h-1 flex-1 ${i <= index ? "bg-orange-600" : "bg-gray-200"}`} />)}</div>
+      <p className="text-sm font-semibold uppercase tracking-wide text-orange-600 mb-2">Question {index + 1} of {QUESTIONS.length}</p>
+      <h2 className="mb-8 text-3xl font-light text-gray-900">{q.title}</h2>
       <div className="grid sm:grid-cols-2 gap-4">
         {q.options.map((o) => (
           <button
             key={o.value}
             type="button"
             onClick={() => choose(q.key, o.value)}
-            className="text-left p-5 border-2 border-gray-200 rounded-xl font-semibold text-gray-900 hover:border-orange-400 hover:bg-orange-50"
+            className="text-left p-5 cursor-pointer rounded-[3px] border border-gray-300 font-semibold text-gray-900 hover:border-orange-600 hover:bg-orange-50"
           >
             {o.label}
           </button>

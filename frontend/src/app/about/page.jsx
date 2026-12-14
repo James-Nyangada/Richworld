@@ -1,162 +1,126 @@
-"use client"
+import { ArrowRight, BadgeDollarSign, CalendarCheck, Map, MessagesSquare, ShieldCheck, SlidersHorizontal, Star } from "lucide-react"
+import { getPackages, getTestimonials } from "@/lib/api"
+import { ratingSummary } from "@/lib/reviews"
+import { ABOUT_TABS } from "@/lib/nav"
+import { QUICK_DESTINATIONS } from "@/lib/filters"
+import { SITE } from "@/lib/site"
+import PageHero, { PhotoBanner } from "@/components/layout/PageHero"
+import SectionHeading from "@/components/ui/SectionHeading"
+import RatingBar from "@/components/reviews/RatingBar"
+import ReviewsCarousel from "@/components/reviews/ReviewsCarousel"
 
-import { useState, useEffect } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+export const revalidate = 300
 
-const tabData = {
-  "Our History": {
-    title: "Company Profile",
-    content: `Richworld Safaris is a full travel agency, consultancy and training company, offering reliable, competitive professional holiday services for inbound and outbound holiday makers.
-
-We also specialize in car hire and transport both in Kenya and outside Kenya, we have fleets of saloon cars, mini SUV, 4x4 SUV, Mini vans, tourist converted Landcruiser, Rosa buses and big buses.`,
-    image: "/image-2.jpg",
-  },
-  "Our Purpose": {
-    title: "Our Mission & Vision",
-    content: `Our purpose is to create unforgettable safari experiences that connect travelers with the raw beauty of Africa's wilderness. We believe in sustainable tourism that benefits local communities while preserving the natural heritage for future generations.
-
-We strive to be the leading safari company in East Africa, known for our exceptional service, expert guides, and commitment to conservation efforts across the region.`,
-    image: "/african-wildlife-conservation-scene.png",
-  },
-  "Our Success": {
-    title: "Our Achievements",
-    content: `Over the years, Richworld Safaris has successfully organized thousands of safari adventures, earning recognition as one of Kenya's premier tour operators. Our success is measured by the smiles of satisfied customers and repeat bookings.
-
-We have received multiple awards for excellence in tourism services and have been featured in leading travel publications for our innovative safari packages and commitment to sustainable tourism practices.`,
-    image: "/image-3.jpg",
-  },
-  "What We Offer": {
-    title: "Our Services",
-    content: `We offer comprehensive safari packages including game drives, cultural tours, mountain climbing expeditions, and beach holidays. Our services extend to accommodation bookings, flight arrangements, and custom itinerary planning.
-
-From luxury lodges to budget camping safaris, we cater to all preferences and budgets. Our experienced guides ensure you witness the Big Five and experience the authentic African wilderness in complete safety and comfort.`,
-    image: "/image-6.jpg",
-  },
+export const metadata = {
+  title: "About us – our story",
+  description: "Richworld Safaris is a full travel agency and tour operator in Kenya: safaris, beach holidays, holidays abroad, car hire and transport.",
+  alternates: { canonical: "/about" },
 }
 
-export default function AboutPage() {
-  const [activeTab, setActiveTab] = useState("Our History")
+const WHY = [
+  { icon: ShieldCheck, title: "KATO bonded", text: "A bonded member of the Kenya Association of Tour Operators." },
+  { icon: BadgeDollarSign, title: "Fair prices for everyone", text: "Resident rates in KES and clear international prices in USD, shown on every trip." },
+  { icon: SlidersHorizontal, title: "Trips made around you", text: "Change the dates, the number of days, the activities and the level of accommodation." },
+  { icon: CalendarCheck, title: "Easy to secure", text: `A ${SITE.depositPercent}% deposit holds your place. The balance is due ${SITE.balanceDueDays} days before you travel.` },
+]
 
-  const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000"
+const VEHICLES = [
+  { src: "/photos/fleet.webp", alt: "Richworld Safaris 4x4 Land Cruiser from behind", label: "Safari Land Cruiser" },
+  { src: "/photos/minivan.webp", alt: "Richworld Safaris tour minivan", label: "Safari minivan" },
+]
+
+export default async function AboutPage() {
+  const [packages, reviews] = await Promise.all([getPackages(), getTestimonials()])
+  const { count, average } = ratingSummary(reviews)
+  const stats = [
+    packages.length > 0 && { icon: Map, value: packages.length, label: "Trips to choose from" },
+    count > 0 && { icon: MessagesSquare, value: count, label: "Guest reviews" },
+    average && { icon: Star, value: `${average.toFixed(1)} / 5`, label: "Average rating" },
+    { icon: CalendarCheck, value: QUICK_DESTINATIONS.length, label: "Main destinations" },
+  ].filter(Boolean)
 
   return (
-    <div className="min-h-screen">
-      {/* Header Section */}
-<div className="relative h-80 overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src="/african-safari-landscape-with-elephants.png"
-            alt="African Safari Landscape"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-black/40"></div>
+    <>
+      <PageHero title="About Us – Our Story" image="/photos/camp-drive.webp" tabs={ABOUT_TABS} active="/about" />
+
+      <section className="mx-auto max-w-[832px] px-4 pb-16 pt-10">
+        <img src="/photos/picnic.webp" alt="Guests enjoying a bush picnic next to a Richworld Safaris Land Cruiser" className="mb-9 h-64 w-full object-cover sm:h-[400px]" />
+        <div className="article space-y-5">
+          <p>
+            Richworld Safaris is a full travel agency, consultancy and training company, offering reliable, competitive professional holiday services
+            for inbound and outbound holiday makers.
+          </p>
+          <p>
+            Our purpose is to create unforgettable safari experiences that connect travellers with the raw beauty of Africa&apos;s wilderness. We
+            believe in sustainable tourism that benefits local communities while preserving the natural heritage for future generations.
+          </p>
+          <p>
+            We offer safari packages with game drives, cultural tours, mountain climbing and beach holidays, and we arrange accommodation, flights and
+            custom itineraries. From luxury lodges to budget camping safaris, we cater to all preferences and budgets.
+          </p>
+          <p>
+            We strive to be the leading safari company in East Africa, known for our service, our guides and our commitment to conservation across the
+            region.
+          </p>
         </div>
-        {/* Decorative gradient circle */}
-        <div className="absolute top-8 right-20 w-32 h-32 bg-gradient-to-br from-yellow-300 to-orange-300 rounded-full opacity-60 blur-sm"></div>
+        <div className="mt-9 text-center"><a href="/contact" className="btn-outline">Contact us <span aria-hidden="true" className="text-orange-500">⟶</span></a></div>
+      </section>
 
-        <div className="relative z-10 flex items-center justify-center h-full">
-          <motion.h1
-            className="text-6xl md:text-7xl font-bold text-white text-center"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            About Us
-          </motion.h1>
-        </div>
-      </div>
-
-      {/* Content Section */}
-      <div className="bg-white rounded-t-[3rem] -mt-12 relative z-20 px-6 py-16">
-        <div className="max-w-7xl mx-auto">
-          {/* Header Text */}
-          <motion.div
-            className="text-center mb-16"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            <p className="text-lg text-gray-600 mb-4 tracking-wider uppercase">Discover the Heart of Travel</p>
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900">Your Go-To Travel Companion</h2>
-          </motion.div>
-
-          {/* Tabs and Content */}
-          <div className="bg-orange-50 rounded-3xl p-8 md:p-12">
-            {/* Tab Navigation */}
-            <motion.div
-              className="flex flex-wrap gap-8 mb-12 border-b border-gray-200"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-            >
-              {Object.keys(tabData).map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`pb-4 text-lg font-medium transition-all duration-300 relative ${
-                    activeTab === tab ? "text-gray-900 border-b-2 border-gray-900" : "text-gray-600 hover:text-gray-900"
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </motion.div>
-
-            {/* Content Area */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-              {/* Left Content */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0, x: -50 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -50 }}
-                  transition={{ duration: 0.5 }}
-                  className="space-y-6"
-                >
-                  <h3 className="text-2xl font-bold text-gray-900">{tabData[activeTab].title}</h3>
-                  <div className="text-gray-700 leading-relaxed space-y-4">
-                    {tabData[activeTab].content.split("\n\n").map((paragraph, index) => (
-                      <p key={index}>{paragraph}</p>
-                    ))}
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Right Image */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeTab}
-                  initial={{ opacity: 0, x: 50 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 50 }}
-                  transition={{ duration: 0.5 }}
-                  className="relative"
-                >
-                  <div className="rounded-2xl overflow-hidden shadow-2xl">
-                    <img
-                      src={tabData[activeTab].image || "/placeholder.svg"}
-                      alt={tabData[activeTab].title}
-                      className="w-full h-80 md:h-96 object-cover"
-                    />
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+      <section aria-label="Richworld in numbers" className="container-site">
+        <dl className="grid grid-cols-2 gap-y-8 border-y border-gray-200 py-9 lg:grid-cols-4 lg:divide-x lg:divide-gray-200">
+          {stats.map(({ icon: Icon, value, label }) => (
+            <div key={label} className="flex items-center justify-center gap-4">
+              <Icon size={44} strokeWidth={1.25} className="shrink-0 text-orange-600" aria-hidden="true" />
+              <div className="flex flex-col-reverse">
+                <dt className="text-[11px] font-semibold uppercase text-gray-900">{label}</dt>
+                <dd className="text-2xl font-bold text-gray-900">{value}</dd>
+              </div>
             </div>
+          ))}
+        </dl>
+      </section>
 
-            {/* Bottom Signature */}
-            <motion.div
-              className="text-center mt-16"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.8 }}
-            >
-              <p className="text-2xl font-reey text-red-700">Richworld Safaris — Magic Redefined</p>
-            </motion.div>
-          </div>
+      <section id="why" className="container-site py-20">
+        <SectionHeading title="Why Travel With Us" className="mb-12" />
+        <div className="grid gap-[30px] sm:grid-cols-2 lg:grid-cols-4">
+          {WHY.map(({ icon: Icon, title, text }) => (
+            <div key={title} className="rounded-[3px] bg-slate-50 p-8">
+              <Icon size={36} strokeWidth={1.5} className="mb-5 text-orange-600" aria-hidden="true" />
+              <h3 className="mb-2 text-lg font-semibold text-gray-900">{title}</h3>
+              <p className="leading-relaxed text-gray-600">{text}</p>
+            </div>
+          ))}
         </div>
-      </div>
-    </div>
+      </section>
+
+      {reviews.length > 0 && (
+        <section className="mx-auto max-w-[960px] px-6 pb-20">
+          <SectionHeading eyebrow="Real traveller reviews" title="What Our Guests Say" className="mb-12" />
+          <RatingBar reviews={reviews} />
+          <ReviewsCarousel reviews={reviews} />
+          <div className="mt-8 text-center"><a href="/testimonials" className="btn-accent">Read all reviews <ArrowRight size={16} /></a></div>
+        </section>
+      )}
+
+      <section id="vehicles" className="mx-auto max-w-[832px] px-4 pb-20">
+        <SectionHeading title="Our Safari Vehicles" className="mb-12" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          {VEHICLES.map((v) => (
+            <figure key={v.label}>
+              <img src={v.src} alt={v.alt} loading="lazy" className="h-80 w-full object-cover" />
+              <figcaption className="pt-3 text-center text-lg text-gray-900">{v.label}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="article mt-8 border-t border-gray-900 pt-8">
+          We specialise in car hire and transport in Kenya and beyond. Our fleet covers saloon cars, mini SUVs, 4x4 SUVs, minivans, converted tourist
+          Land Cruisers, Rosa buses and big buses, so couples, families and large groups all travel comfortably.
+        </p>
+        <img src="/photos/cruiser.webp" alt="Richworld Safaris Land Cruiser with its roof up under an acacia" loading="lazy" className="mt-8 h-72 w-full object-cover object-[center_65%]" />
+        <div className="mt-9 text-center"><a href="/booking" className="btn-accent">Get a free personalised quote</a></div>
+      </section>
+
+      <PhotoBanner title="Richworld Safaris – Magic Redefined" cta="Start exploring" href="/packages" />
+    </>
   )
 }
-

@@ -9,12 +9,12 @@ export default function NextSteps({ compact = false }) {
     { title: "Balance before you travel", text: `The balance is due ${SITE.balanceDueDays} days before your trip. Nothing is charged when you ask for a quote.` },
   ]
   return (
-    <div className={`rounded-2xl border border-gray-200 bg-gray-50 ${compact ? "p-5" : "p-6"}`}>
+    <div className={`rounded-[3px] border border-gray-200 bg-slate-50 ${compact ? "p-5" : "p-6"}`}>
       <h3 className="font-semibold text-gray-900 mb-4">What happens next</h3>
       <ol className="space-y-4">
         {steps.map((s, i) => (
           <li key={s.title} className="flex gap-3">
-            <span className="flex-shrink-0 w-7 h-7 rounded-full bg-orange-500 text-white text-sm font-bold flex items-center justify-center">{i + 1}</span>
+            <span className="flex-shrink-0 w-7 h-7 rounded-full bg-orange-600 text-white text-sm font-bold flex items-center justify-center">{i + 1}</span>
             <div>
               <p className="font-medium text-gray-900">{s.title}</p>
               <p className="text-sm text-gray-600">{s.text}</p>

@@ -31,6 +31,7 @@ export function getDays(pkg) {
   if (Number(pkg?.days) > 0) return Number(pkg.days)
   const match = String(pkg?.duration || "").match(/(\d+)/)
   if (match) return Number(match[1])
+  if (/custom|flexible/i.test(String(pkg?.duration || ""))) return null
   const plan = itinerary(pkg)
   return plan.length > 0 ? plan.length : null
 }
@@ -150,4 +151,19 @@ export function toClientPackage(pkg) {
     image: firstImage(pkg),
     status: pkg.status,
   }
+}
+
+/** "Salt lick,Waterhole view, Taita Hills" -> "Salt lick | Waterhole view | Taita Hills" */
+export function locationLine(pkg) {
+  return String(pkg?.location || "")
+    .split(/,| and | & /i)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" | ")
+}
+
+/** Tidy typed names such as "Watamu/ Malindi". */
+export function displayName(pkg) {
+  return String(pkg?.name || "").replace(/\s*\/\s*/g, " & ").trim()
 }

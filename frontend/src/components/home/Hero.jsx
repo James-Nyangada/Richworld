@@ -1,101 +1,63 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Search } from "lucide-react"
-import { SITE } from "@/lib/site"
-import { BUDGET_FILTERS, DAY_FILTERS, QUICK_DESTINATIONS } from "@/lib/filters"
+import { Clock3, ShieldCheck, Star } from "lucide-react"
 
-const SLIDES = ["/hero-safari.jpg", "/maasai-mara-wildlife-safari-scene.png", "/zanzibar-beach-paradise-resort.png"]
+const SLIDES = [
+  { src: "/photos/hero-amboseli.webp", position: "70% center", alt: "Elephant walking below Mount Kilimanjaro in Amboseli" },
+  { src: "/photos/hero-cruiser.webp", position: "center 60%", alt: "Richworld Safaris Land Cruiser on the Masai Mara plains" },
+  { src: "/photos/hero-elephants.webp", position: "center", alt: "Two elephants crossing the savannah" },
+]
 
-export default function Hero() {
+function Seal({ icon: Icon, top, bottom }) {
+  return (
+    <li className="flex h-[62px] w-[62px] flex-col items-center justify-center rounded-full border border-gray-200 bg-white text-center text-gray-900 shadow-md">
+      <Icon size={17} className="text-orange-600" aria-hidden="true" />
+      <span className="text-[10px] font-extrabold leading-tight">{top}</span>
+      <span className="text-[7px] font-semibold uppercase leading-tight tracking-wide text-gray-600">{bottom}</span>
+    </li>
+  )
+}
+
+/** Clean photo banner: no text on the picture, badges on the left, quiz button on the right. */
+export default function Hero({ average = null }) {
   const [current, setCurrent] = useState(0)
+  const [loaded, setLoaded] = useState(false) // later slides load only after the first one is on screen
 
   useEffect(() => {
-    const timer = setInterval(() => setCurrent((prev) => (prev + 1) % SLIDES.length), 6000)
-    return () => clearInterval(timer)
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const start = setTimeout(() => setLoaded(true), 2500)
+    const timer = setInterval(() => setCurrent((c) => (c + 1) % SLIDES.length), 7000)
+    return () => {
+      clearTimeout(start)
+      clearInterval(timer)
+    }
   }, [])
 
   return (
-    <section className="relative min-h-[100svh] flex items-center overflow-hidden">
-      <AnimatePresence>
-        <motion.div
-          key={current}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.5, ease: "easeInOut" }}
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url(${SLIDES[current]})` }}
-        />
-      </AnimatePresence>
-
-      <div className="relative z-10 w-full max-w-5xl mx-auto px-4 pt-28 pb-16 text-center text-white">
-        <p className="font-reey text-3xl md:text-4xl mb-3">Richworld Safaris</p>
-        <h1 className="text-4xl md:text-6xl font-bold mb-5 text-balance">{SITE.tagline}</h1>
-        <p className="text-lg md:text-xl font-light mb-8 text-white/90 max-w-3xl mx-auto text-balance">
-          Masai Mara and Amboseli safaris, Watamu and Diani beach breaks, Tanzania trips and holidays abroad. Resident prices in KES, international prices in USD.
-        </p>
-
-        {/* Quick search: a plain GET form, works without JavaScript */}
-        <form
-          action="/packages"
-          method="get"
-          className="bg-white rounded-2xl shadow-2xl p-3 md:p-4 grid grid-cols-1 md:grid-cols-4 gap-3 text-left text-gray-800"
-        >
-          <div>
-            <label htmlFor="hero-q" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 px-1">Destination</label>
-            <select id="hero-q" name="q" defaultValue="" className="w-full px-3 py-3 border border-gray-200 rounded-lg bg-white">
-              <option value="">Anywhere</option>
-              {QUICK_DESTINATIONS.map((d) => (
-                <option key={d.value} value={d.value}>{d.label}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="hero-days" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 px-1">Days</label>
-            <select id="hero-days" name="days" defaultValue="" className="w-full px-3 py-3 border border-gray-200 rounded-lg bg-white">
-              <option value="">Any length</option>
-              {DAY_FILTERS.map((f) => (
-                <option key={f.value} value={f.value}>{f.label}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="hero-budget" className="block text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 px-1">Budget per person</label>
-            <select id="hero-budget" name="budget" defaultValue="" className="w-full px-3 py-3 border border-gray-200 rounded-lg bg-white">
-              <option value="">Any budget</option>
-              {BUDGET_FILTERS.map((f) => (
-                <option key={f.value} value={f.value}>{f.label}</option>
-              ))}
-            </select>
-          </div>
-          <button type="submit" className="self-end flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-bold">
-            <Search size={18} />
-            Find trips
-          </button>
-        </form>
-
-        <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center items-center">
-          <a href="/booking" className="bg-orange-500 hover:bg-orange-600 text-white px-10 py-3.5 rounded-lg text-lg font-bold shadow-lg">
-            {SITE.cta}
-          </a>
-          <a href="/trip-finder" className="text-white underline underline-offset-4 hover:text-orange-200">
-            Not sure where to go? Take the trip finder quiz
-          </a>
-        </div>
-      </div>
-
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-10">
-        {SLIDES.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            aria-label={`Show background ${i + 1}`}
-            onClick={() => setCurrent(i)}
-            className={`w-3 h-3 rounded-full ${i === current ? "bg-white" : "bg-white/50"}`}
+    <section aria-label="Richworld Safaris" className="relative h-[460px] overflow-hidden bg-slate-200 md:h-[600px]">
+      {SLIDES.map((s, i) =>
+        i === 0 || loaded ? (
+          <img
+            key={s.src}
+            src={s.src}
+            alt={i === current ? s.alt : ""}
+            fetchPriority={i === 0 ? "high" : "auto"}
+            style={{ objectPosition: s.position }}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1500ms] ${i === current ? "opacity-100" : "opacity-0"}`}
           />
-        ))}
+        ) : null
+      )}
+      {/* Light veil keeps the dark menu readable on every photo */}
+      <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-white/90 via-white/55 to-transparent" />
+
+      <div className="container-site relative h-full">
+        <a href="/trip-finder" className="btn-header absolute right-4 top-[112px] bg-gray-900 hover:bg-orange-600 md:top-[130px]">Find my trip</a>
+        <ul className="absolute bottom-16 left-4 space-y-2.5 md:bottom-28" aria-label="Why travellers trust us">
+          <Seal icon={ShieldCheck} top="KATO" bottom="Bonded" />
+          {average && <Seal icon={Star} top={`${average.toFixed(1)} / 5`} bottom="Guests" />}
+          <Seal icon={Clock3} top="24 hours" bottom="Reply" />
+        </ul>
       </div>
     </section>
   )

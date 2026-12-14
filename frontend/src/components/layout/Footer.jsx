@@ -1,130 +1,105 @@
-"use client"
-
-import { motion } from "framer-motion"
-import { Facebook, Twitter, Instagram, Music2 } from "lucide-react"
+import { ArrowRight, ShieldCheck, Star } from "lucide-react"
 import { SITE, whatsappLink } from "@/lib/site"
+import { FOOTER_COLUMNS } from "@/lib/nav"
 import WhatsAppIcon from "@/components/packages/WhatsAppIcon"
+import { SOCIALS } from "./SocialIcons"
 
-const quickLinks = [
-  { name: "Home", href: "/" },
-  { name: "Packages", href: "/packages" },
-  { name: "Kenya resident offers", href: "/residents" },
-  { name: "Safaris for international visitors", href: "/packages?market=international" },
-  { name: "Trip finder", href: "/trip-finder" },
-  { name: "Best time to visit", href: "/best-time-to-visit" },
-  { name: "Blog", href: "/blog" },
-  { name: "About Us", href: "/about" },
-  { name: "Contact", href: "/contact" },
+const FACES = ["lioness", "elephant", "giraffe", "cheetah", "buffalo", "impalas"]
+const PAYMENTS = [
+  ["VISA", "italic text-blue-900"],
+  ["Mastercard", "text-orange-700"],
+  ["pesapal", "text-sky-700"],
+  ["M-PESA", "text-green-700"],
 ]
-
-const socialLinks = [
-  { icon: Facebook, href: SITE.social.facebook, label: "Facebook" },
-  { icon: Twitter, href: SITE.social.x, label: "X (Twitter)" },
-  { icon: Instagram, href: SITE.social.instagram, label: "Instagram" },
-  { icon: Music2, href: SITE.social.tiktok, label: "TikTok" },
-]
-
-const fade = (delay) => ({
-  initial: { opacity: 0, y: 20 },
-  whileInView: { opacity: 1, y: 0 },
-  transition: { duration: 0.6, delay },
-  viewport: { once: true },
-})
 
 export default function Footer() {
-  const year = new Date().getFullYear()
-
   return (
-    <footer className="bg-gray-50 border-t border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-          <motion.div {...fade(0)}>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">About Richworld Safaris</h3>
-            <p className="text-gray-600 text-sm leading-relaxed">
-              Kenya and Tanzania safaris, beach holidays and holidays abroad. Resident prices in KES, international prices in USD.
-            </p>
-          </motion.div>
+    <footer className="relative overflow-hidden bg-gray-800 text-white">
+      <img src="/photos/africa.svg" alt="" loading="lazy" className="pointer-events-none absolute left-1/2 top-24 hidden h-[calc(100%-9rem)] -translate-x-[58%] opacity-60 md:block" />
 
-          <motion.div {...fade(0.1)}>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Links</h3>
-            <ul className="space-y-2">
-              {quickLinks.map((link) => (
-                <li key={link.name}>
-                  <a href={link.href} className="text-gray-600 hover:text-blue-600 text-sm transition-colors duration-200">
-                    {link.name}
-                  </a>
-                </li>
-              ))}
+      <div className="container-site relative pt-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-5">
+          {FOOTER_COLUMNS.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <h2 className="mb-7 text-sm font-bold uppercase text-orange-400">{col.title}</h2>
+              <ul className="space-y-3.5">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    <a href={l.href} className="transition-colors hover:text-orange-400">{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          <div>
+            <h2 className="mb-7 text-sm font-bold uppercase text-orange-400">Contact</h2>
+            <ul className="space-y-3.5 text-[15px]">
+              <li><a href={`tel:${SITE.phone}`} data-placement="footer" className="hover:text-orange-400">{SITE.phoneDisplay}</a></li>
+              <li><a href={`mailto:${SITE.email}`} data-placement="footer" className="break-words hover:text-orange-400">{SITE.email}</a></li>
+              <li>{SITE.address.street}, {SITE.address.locality}, {SITE.address.countryName}</li>
+              <li>{SITE.openingHours}</li>
             </ul>
-          </motion.div>
-
-          <motion.div {...fade(0.2)}>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Contact Us</h3>
-            <div className="space-y-2 text-sm text-gray-600">
-              <p>
-                Phone:{" "}
-                <a href={`tel:${SITE.phone}`} data-placement="footer" className="hover:text-blue-600">
-                  {SITE.phoneDisplay}
-                </a>
-              </p>
-              <p>
-                Email:{" "}
-                <a href={`mailto:${SITE.email}`} data-placement="footer" className="hover:text-blue-600">
-                  {SITE.email}
-                </a>
-              </p>
-              <p>Address: {SITE.address.street}, {SITE.address.locality}, {SITE.address.countryName}</p>
-              <p>Hours: {SITE.openingHours}</p>
-              <a
-                href={whatsappLink("Hello! I'm interested in your safari packages. Can you help me plan my adventure?")}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-placement="footer"
-                className="mt-3 inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors duration-200"
-              >
-                <WhatsAppIcon className="w-4 h-4" />
-                WhatsApp Chat
-              </a>
-            </div>
-          </motion.div>
-
-          <motion.div {...fade(0.3)}>
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">Connect</h3>
-            <div className="flex space-x-3 mb-4">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-400 hover:text-blue-600 transition-colors duration-200"
-                  aria-label={social.label}
-                >
-                  <social.icon size={20} />
-                </a>
-              ))}
-            </div>
-            <a href="/booking" className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium">
-              {SITE.cta}
-            </a>
-          </motion.div>
+          </div>
         </div>
 
-        <div className="mt-8 pt-8 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
-          <img src="/richworld-4.png" alt="Richworld Safaris" className="h-[100px] w-auto" />
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-gray-600">
-            {/* The year updates automatically */}
-            <span suppressHydrationWarning>© {year} Richworld Safaris</span>
-            <a href="/privacy" className="hover:text-blue-600 transition-colors duration-200">
-              Privacy Policy
-            </a>
-            <span>
-              Designed by{" "}
-              <a href="https://estetica-agency.com" className="hover:text-blue-600 transition-colors duration-200">
-                Estetica Agency
-              </a>
-            </span>
+        <div className="mt-14 grid gap-12 lg:grid-cols-2">
+          <div>
+            <img src="/photos/logo.png" alt="Richworld Safaris" loading="lazy" className="mb-6 h-24 w-auto brightness-0 invert" />
+            <p className="max-w-xl leading-relaxed">
+              Richworld Safaris is a full travel agency and tour operator. We plan Kenya and Tanzania safaris, beach holidays and holidays abroad, with
+              resident prices in KES and international prices in USD.
+            </p>
           </div>
+
+          <div>
+            <p className="mb-4 text-2xl font-bold text-orange-400">Talk to a travel consultant</p>
+            <p className="mb-7">{SITE.replyPromise}</p>
+            <div className="flex flex-wrap items-center gap-5">
+              <div className="flex pl-3" aria-hidden="true">
+                {FACES.map((f) => (
+                  <img key={f} src={`/photos/${f}.webp`} alt="" loading="lazy" className="-ml-3 h-14 w-14 rounded-full border-2 border-gray-800 object-cover grayscale" />
+                ))}
+              </div>
+              <a href={whatsappLink("Hello! I'm interested in your safari packages. Can you help me plan my adventure?")} target="_blank" rel="noopener noreferrer" data-placement="footer" className="btn-accent">
+                <WhatsAppIcon className="h-4 w-4" /> Chat now
+              </a>
+            </div>
+            <a href="/about" className="btn-accent mt-5">Meet Richworld <ArrowRight size={16} /></a>
+
+            <div className="mt-10 flex flex-wrap gap-4">
+              <div className="flex items-center gap-3 bg-white px-5 py-4 text-gray-900">
+                <ShieldCheck size={34} className="text-blue-600" aria-hidden="true" />
+                <p className="font-bold leading-tight">KATO<span className="block text-[11px] font-semibold tracking-wider text-gray-600">BONDED MEMBER</span></p>
+              </div>
+              <div className="flex items-center gap-3 bg-white px-5 py-4 text-gray-900">
+                <span className="rounded-full bg-[#00AA6C] p-1.5"><Star size={20} className="fill-current text-white" aria-hidden="true" /></span>
+                <p className="font-bold leading-tight">Tripadvisor<span className="block text-[11px] font-semibold tracking-wider text-gray-600">TRAVELLERS&apos; CHOICE</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ul className="mt-12 flex flex-wrap gap-2" aria-label="Payment methods">
+          {PAYMENTS.map(([name, cls]) => (
+            <li key={name} className={`rounded-[3px] bg-white px-3 py-1.5 text-xs font-extrabold ${cls}`}>{name}</li>
+          ))}
+        </ul>
+
+        <div className="flex flex-col items-center justify-between gap-5 pb-24 pt-8 text-sm md:pb-8 lg:flex-row">
+          <p suppressHydrationWarning>© {new Date().getFullYear()} <a href="/" className="text-orange-400">Richworld Safaris</a>. All rights reserved.</p>
+          <ul className="flex gap-2.5">
+            {SOCIALS.map(({ icon: Icon, href, label }) => (
+              <li key={label}>
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-600 text-white transition-colors hover:bg-orange-500">
+                  <Icon size={16} />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+            <a href="/privacy" className="hover:text-orange-400">Privacy policy</a>
+            <span>Designed by <a href="https://estetica-agency.com" className="hover:text-orange-400">Estetica Agency</a></span>
+          </p>
         </div>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 // Server-side data access. Pages call these during server rendering, so the
 // HTML that search engines receive already contains the packages.
 import { isPublic, slugOf } from "./packages"
+import { toPublicReview } from "./reviews"
 
 const API = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "")
 
@@ -37,7 +38,13 @@ export async function getPackage(slug) {
 
 export async function getTestimonials() {
   const data = await get("/api/testimonials/approved")
-  return Array.isArray(data) ? data : []
+  return Array.isArray(data) ? data.map(toPublicReview) : []
+}
+
+/** Newest visible gallery photos. */
+export async function getGallery(limit = 12) {
+  const data = await get(`/api/gallery/visible?page=1&limit=${limit}`)
+  return Array.isArray(data?.images) ? data.images.filter((i) => i?.imageUrl) : []
 }
 
 export async function getBlogs() {

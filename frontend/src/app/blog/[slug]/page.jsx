@@ -3,6 +3,9 @@ import { getBlog, getBlogs, getPackages } from "@/lib/api"
 import { matchesQuery, slugOf } from "@/lib/packages"
 import { articleHtml, plainText } from "@/lib/sanitize"
 import { SITE, absoluteUrl } from "@/lib/site"
+import { sized } from "@/lib/photos"
+import PageHero, { PhotoBanner } from "@/components/layout/PageHero"
+import SectionHeading from "@/components/ui/SectionHeading"
 import PackageCard from "@/components/packages/PackageCard"
 import JsonLd from "@/components/seo/JsonLd"
 
@@ -65,40 +68,26 @@ export default async function BlogPostPage({ params }) {
   }
 
   return (
-    <div className="min-h-screen bg-white pt-32 pb-16 px-4">
+    <>
       <JsonLd data={articleLd} />
-      <article className="max-w-3xl mx-auto">
-        <nav aria-label="Breadcrumb" className="text-sm text-gray-500 mb-4">
-          <a href="/blog" className="hover:text-blue-700">Blog</a>
-          {post.category ? ` / ${post.category}` : ""}
-        </nav>
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3">{post.title}</h1>
-        {post.subtitle && <p className="text-xl text-gray-600 mb-3">{post.subtitle}</p>}
-        <p className="text-sm text-gray-500 mb-8">{formatDate(published)}</p>
-        {post.featuredImage && <img src={post.featuredImage} alt={post.title} className="w-full rounded-2xl mb-8 max-h-[480px] object-cover" />}
+      <PageHero title={post.title} text={post.subtitle} image={post.featuredImage ? sized(post.featuredImage, 1800) : "/photos/hero-elephants.webp"} crumbs={[{ label: "Blog", href: "/blog" }]} />
+      <article className="mx-auto max-w-[832px] px-4 py-14">
+        <p className="mb-7 text-xs font-medium uppercase text-gray-500"><span className="text-orange-600">{post.category || "Blog"}</span> · {formatDate(published)} · {SITE.name}</p>
+        {post.featuredImage && <img src={sized(post.featuredImage, 1200)} alt={post.title} className="mb-9 max-h-[520px] w-full object-cover" />}
         <div
-          className="prose-article text-gray-800 leading-relaxed space-y-4 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mt-8 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:mt-6 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-blue-700 [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:pl-4 [&_blockquote]:italic"
+          className="article space-y-5 [&_a]:font-semibold [&_a]:text-gray-900 [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-orange-500 [&_blockquote]:pl-5 [&_blockquote]:italic [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-gray-900 [&_h3]:mt-8 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-gray-900 [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6"
           dangerouslySetInnerHTML={{ __html: articleHtml(post.content) }}
         />
-        {post.secondaryImage && <img src={post.secondaryImage} alt="" loading="lazy" className="w-full rounded-2xl mt-8" />}
+        {post.secondaryImage && <img src={sized(post.secondaryImage, 1200)} alt="" loading="lazy" className="mt-9 w-full" />}
       </article>
 
       {related.length > 0 && (
-        <section className="max-w-7xl mx-auto mt-16">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6">Trips from this article</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {related.map((p) => (
-              <PackageCard key={p._id} pkg={p} />
-            ))}
-          </div>
+        <section className="container-site pb-20">
+          <SectionHeading title="Trips From This Article" className="mb-12" />
+          <div className="grid gap-[30px] md:grid-cols-2 lg:grid-cols-3">{related.map((p) => <PackageCard key={p._id} pkg={p} />)}</div>
         </section>
       )}
-
-      <div className="max-w-3xl mx-auto mt-12 text-center">
-        <a href="/booking" className="inline-block bg-orange-500 hover:bg-orange-600 text-white px-10 py-3.5 rounded-lg font-bold">
-          {SITE.cta}
-        </a>
-      </div>
-    </div>
+      <PhotoBanner title="Ready to see it for yourself?" />
+    </>
   )
 }

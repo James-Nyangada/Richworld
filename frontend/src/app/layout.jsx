@@ -1,10 +1,12 @@
+import { Suspense } from "react"
 import localFont from "next/font/local"
 import { Inter as GeistSans } from "next/font/google"
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next"
 import { Toaster } from "react-hot-toast"
+import TopBar, { TopBarView } from "@/components/layout/TopBar"
 import Navbar from "@/components/layout/Navbar"
 import Footer from "@/components/layout/Footer"
-import WhatsAppButton from "@/components/layout/WhatsAppButton"
+import FloatingButtons from "@/components/layout/FloatingButtons"
 import Analytics from "@/components/analytics/Analytics"
 import { SITE } from "@/lib/site"
 import "./globals.css"
@@ -33,7 +35,7 @@ export const metadata = {
     siteName: SITE.name,
     type: "website",
     locale: "en_KE",
-    images: ["/hero-safari.jpg"],
+    images: ["/photos/hero-amboseli.webp"],
   },
   generator: "Estetica-agency",
 }
@@ -42,10 +44,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${reey.variable} font-sans`}>
+        <Suspense fallback={<TopBarView />}>
+          <TopBar />
+        </Suspense>
         <Navbar />
         <main>{children}</main>
         <Footer />
-        <WhatsAppButton />
+        <FloatingButtons />
         <Toaster position="top-right" />
         <Analytics />
         <VercelAnalytics debug={false} />

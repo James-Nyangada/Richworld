@@ -1,4 +1,5 @@
 import { SITE } from "@/lib/site"
+import PageHero from "@/components/layout/PageHero"
 
 export const metadata = {
   title: "Privacy Policy",
@@ -19,9 +20,9 @@ function Section({ title, children }) {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-white pt-32 pb-16 px-4">
-      <article className="max-w-3xl mx-auto">
-        <h1 className="text-4xl font-bold text-gray-900 mb-2">Privacy Policy</h1>
+    <>
+      <PageHero title="Privacy Policy" image="/photos/hero-elephants.webp" />
+      <article className="mx-auto max-w-[832px] px-4 py-14">
         <p className="text-gray-500 mb-10">Last updated: {UPDATED}</p>
 
         <Section title="Who we are">
@@ -84,7 +85,7 @@ export default function PrivacyPage() {
           </ul>
           <p>
             You can block or delete cookies in your browser settings, or install the{" "}
-            <a href="https://tools.google.com/dlpage/gaoptout" className="text-blue-700 underline" target="_blank" rel="noopener noreferrer">
+            <a href="https://tools.google.com/dlpage/gaoptout" className="font-semibold text-gray-900 underline" target="_blank" rel="noopener noreferrer">
               Google Analytics opt-out add-on
             </a>
             . The website still works without these cookies.
@@ -109,18 +110,18 @@ export default function PrivacyPage() {
         <Section title="Your rights">
           <p>
             You can ask to see the personal data we hold about you, ask us to correct or delete it, object to its use for marketing, or withdraw
-            your consent at any time. Email <a href={`mailto:${SITE.email}`} className="text-blue-700 underline">{SITE.email}</a> and we will
+            your consent at any time. Email <a href={`mailto:${SITE.email}`} className="font-semibold text-gray-900 underline">{SITE.email}</a> and we will
             reply within 7 days. You can also complain to the Office of the Data Protection Commissioner (ODPC) in Kenya.
           </p>
         </Section>
 
         <Section title="Contact">
           <p>
-            Questions about this policy: <a href={`mailto:${SITE.email}`} className="text-blue-700 underline">{SITE.email}</a> or{" "}
-            <a href={`tel:${SITE.phone}`} className="text-blue-700 underline">{SITE.phoneDisplay}</a>.
+            Questions about this policy: <a href={`mailto:${SITE.email}`} className="font-semibold text-gray-900 underline">{SITE.email}</a> or{" "}
+            <a href={`tel:${SITE.phone}`} className="font-semibold text-gray-900 underline">{SITE.phoneDisplay}</a>.
           </p>
         </Section>
       </article>
-    </div>
+    </>
   )
 }

@@ -61,7 +61,7 @@ function titleFromSlug(slug) {
 function Stepper({ label, value, min, max, onChange }) {
   return (
     <div>
-      <span className="block text-gray-700 font-medium mb-2">{label}</span>
+      <span className="field-label">{label}</span>
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -93,7 +93,7 @@ function ChoiceCard({ selected, onClick, title, text }) {
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`text-left p-5 border-2 rounded-xl transition-colors ${
+      className={`text-left p-5 border-2 rounded-[3px] transition-colors ${
         selected ? "border-orange-500 bg-orange-50" : "border-gray-200 hover:border-orange-300"
       }`}
     >
@@ -327,7 +327,7 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
             <span
               aria-current={s.n === step ? "step" : undefined}
               className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-sm font-semibold ${
-                step >= s.n ? "bg-orange-500 text-white" : "bg-gray-200 text-gray-500"
+                step >= s.n ? "bg-orange-600 text-white" : "bg-gray-200 text-gray-500"
               }`}
             >
               {s.n}
@@ -338,18 +338,18 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
       </ol>
 
       <p className="text-sm text-gray-500">Step {step} of 5</p>
-      <h2 className="text-2xl md:text-3xl font-bold text-gray-900">{current.title}</h2>
+      <h2 className="text-2xl md:text-3xl font-normal text-gray-900">{current.title}</h2>
       <p className="text-gray-600 mb-8">{current.subtitle}</p>
 
       {step === 1 && (
         <div className="space-y-6">
           <div>
-            <label htmlFor="trip" className="block text-gray-700 font-medium mb-2">Trip</label>
+            <label htmlFor="trip" className="field-label">Trip</label>
             <select
               id="trip"
               value={data.packageSlug}
               onChange={(e) => set("packageSlug", e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full px-4 py-3 border border-gray-300 rounded-[3px] bg-white focus:outline-none focus:ring-1 focus:border-orange-500 focus:ring-orange-500"
             >
               <option value="">Choose a trip</option>
               {local.length > 0 && (
@@ -371,23 +371,23 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
           </div>
           {data.packageSlug === CUSTOM && (
             <div>
-              <label htmlFor="customTrip" className="block text-gray-700 font-medium mb-2">What trip do you have in mind?</label>
+              <label htmlFor="customTrip" className="field-label">What trip do you have in mind?</label>
               <input
                 id="customTrip"
                 value={data.customTrip}
                 onChange={(e) => set("customTrip", e.target.value)}
                 placeholder="e.g. 5 days Masai Mara and Naivasha, or a cruise"
-                className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
+                className="w-full px-4 py-3 border border-gray-300 rounded-[3px] focus:outline-none focus:ring-1 focus:border-orange-500 focus:ring-orange-500"
               />
             </div>
           )}
           <div>
-            <label htmlFor="travelMonth" className="block text-gray-700 font-medium mb-2">Travel month</label>
+            <label htmlFor="travelMonth" className="field-label">Travel month</label>
             <select
               id="travelMonth"
               value={data.travelMonth}
               onChange={(e) => set("travelMonth", e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full px-4 py-3 border border-gray-300 rounded-[3px] bg-white focus:outline-none focus:ring-1 focus:border-orange-500 focus:ring-orange-500"
             >
               <option value="">Choose a month</option>
               {months.map((m) => (
@@ -441,7 +441,7 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
 
       {step === 4 && (
         <div className="space-y-6">
-          <div className="rounded-2xl bg-orange-50 border border-orange-200 p-6">
+          <div className="rounded-[3px] bg-orange-50 border border-orange-200 p-6">
             <p className="text-sm text-gray-600 mb-1">{tripName}</p>
             {est ? (
               <>
@@ -482,18 +482,18 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
       {step === 5 && (
         <div className="space-y-6">
           <div>
-            <label htmlFor="fullName" className="block text-gray-700 font-medium mb-2">Full name</label>
+            <label htmlFor="fullName" className="field-label">Full name</label>
             <input
               id="fullName"
               autoComplete="name"
               value={data.fullName}
               onChange={(e) => set("fullName", e.target.value)}
               onBlur={saveLead}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full px-4 py-3 border border-gray-300 rounded-[3px] focus:outline-none focus:ring-1 focus:border-orange-500 focus:ring-orange-500"
             />
           </div>
           <div>
-            <label htmlFor="email" className="block text-gray-700 font-medium mb-2">Email</label>
+            <label htmlFor="email" className="field-label">Email</label>
             <input
               id="email"
               type="email"
@@ -501,7 +501,7 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
               value={data.email}
               onChange={(e) => set("email", e.target.value)}
               onBlur={saveLead}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500"
+              className="w-full px-4 py-3 border border-gray-300 rounded-[3px] focus:outline-none focus:ring-1 focus:border-orange-500 focus:ring-orange-500"
             />
           </div>
           <PhoneField
@@ -514,7 +514,7 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
             onBlur={saveLead}
           />
           <div>
-            <label htmlFor="specialRequests" className="block text-gray-700 font-medium mb-2">
+            <label htmlFor="specialRequests" className="field-label">
               Anything else? <span className="font-normal text-gray-500">(optional)</span>
             </label>
             <textarea
@@ -523,7 +523,7 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
               value={data.specialRequests}
               onChange={(e) => set("specialRequests", e.target.value)}
               placeholder="Celebrations, dietary needs, exact dates if you know them…"
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 resize-none"
+              className="w-full px-4 py-3 border border-gray-300 rounded-[3px] focus:outline-none focus:ring-1 focus:border-orange-500 focus:ring-orange-500 resize-none"
             />
           </div>
           <p className="text-sm text-gray-500">{SITE.replyPromise} Nothing is charged now.</p>
@@ -531,7 +531,7 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
       )}
 
       {error && (
-        <p role="alert" className="mt-6 text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+        <p role="alert" className="mt-6 text-red-700 bg-red-50 border border-red-200 rounded-[3px] px-4 py-3">
           {error}
         </p>
       )}
@@ -540,7 +540,7 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
         <button
           type="button"
           onClick={back}
-          className="flex items-center gap-2 px-6 py-3.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+          className="flex items-center gap-2 px-6 py-3.5 border border-gray-300 text-gray-700 rounded-[3px] hover:bg-gray-50"
         >
           <ArrowLeft size={18} />
           Back
@@ -549,7 +549,7 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
           <button
             type="button"
             onClick={next}
-            className="flex items-center gap-2 px-8 py-3.5 bg-orange-500 text-white rounded-lg font-semibold hover:bg-orange-600"
+            className="flex items-center gap-2 px-8 py-3.5 bg-orange-600 text-white rounded-[3px] font-semibold hover:bg-orange-700"
           >
             {step === 4 ? "Get my exact quote" : "Next"}
             <ArrowRight size={18} />
@@ -558,7 +558,7 @@ export default function BookingWizard({ packages, initialPackage = "", initialRe
           <button
             type="submit"
             disabled={submitting}
-            className="px-8 py-3.5 rounded-lg font-semibold bg-gradient-to-r from-orange-500 to-orange-600 text-white hover:from-orange-600 hover:to-orange-700 disabled:opacity-60"
+            className="px-8 py-3.5 rounded-[3px] font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
           >
             {submitting ? "Sending…" : "Send my quote request"}
           </button>

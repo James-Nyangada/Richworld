@@ -7,7 +7,7 @@ export function PackageActions({ pkg, slug }) {
     <div className="space-y-3">
       <a
         href={`/booking?package=${encodeURIComponent(slug)}`}
-        className="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-lg shadow-lg shadow-blue-200 transition-colors"
+        className="btn-primary w-full py-4 text-base"
       >
         {SITE.cta}
       </a>
@@ -16,7 +16,7 @@ export function PackageActions({ pkg, slug }) {
         target="_blank"
         rel="noopener noreferrer"
         data-placement="package_sidebar"
-        className="flex items-center justify-center gap-2 w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-lg transition-colors"
+        className="btn-whatsapp w-full py-4 text-base"
       >
         <WhatsAppIcon />
         Ask on WhatsApp
@@ -34,14 +34,14 @@ export function MobileActionBar({ pkg, slug }) {
         target="_blank"
         rel="noopener noreferrer"
         data-placement="package_mobile_bar"
-        className="flex-1 flex items-center justify-center gap-2 bg-green-500 active:bg-green-600 text-white font-semibold py-3 rounded-lg"
+        className="flex-1 flex items-center justify-center gap-2 bg-green-600 active:bg-green-700 text-white font-semibold py-3 rounded-[3px]"
       >
         <WhatsAppIcon />
         WhatsApp
       </a>
       <a
         href={`/booking?package=${encodeURIComponent(slug)}`}
-        className="flex-1 text-center bg-blue-600 active:bg-blue-700 text-white font-semibold py-3 rounded-lg"
+        className="flex-1 text-center bg-blue-600 active:bg-blue-700 text-white font-semibold py-3 rounded-[3px]"
       >
         {SITE.cta}
       </a>

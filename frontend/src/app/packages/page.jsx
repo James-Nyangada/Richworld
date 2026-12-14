@@ -1,10 +1,14 @@
-import { Search } from "lucide-react"
-import { getPackages } from "@/lib/api"
-import { categoryLabel, getDays, isEastAfrica, matchesQuery, packageUrl } from "@/lib/packages"
+import { getPackages, getTestimonials } from "@/lib/api"
+import { categoryLabel, displayName, formatMoney, getDays, isEastAfrica, matchesQuery, packageUrl } from "@/lib/packages"
 import { fromPrice } from "@/lib/pricing"
 import { absoluteUrl } from "@/lib/site"
-import { BUDGET_FILTERS, DAY_FILTERS } from "@/lib/filters"
+import { BUDGET_FILTERS, DAY_FILTERS, QUICK_DESTINATIONS } from "@/lib/filters"
+import PageHero from "@/components/layout/PageHero"
 import PackageCard from "@/components/packages/PackageCard"
+import TripSearch from "@/components/packages/TripSearch"
+import Stars from "@/components/ui/Stars"
+import { coverPhoto, sized } from "@/lib/photos"
+import { ratingSummary } from "@/lib/reviews"
 import JsonLd from "@/components/seo/JsonLd"
 
 export const revalidate = 300
@@ -14,7 +18,7 @@ const one = (v) => (Array.isArray(v) ? v[0] : v) || ""
 export async function generateMetadata({ searchParams }) {
   const sp = await searchParams
   const international = one(sp.market) === "international"
-  const filtered = ["q", "days", "budget", "category"].some((k) => one(sp[k]))
+  const filtered = ["q", "days", "budget", "category", "sort"].some((k) => one(sp[k]))
   return {
     title: international ? "Kenya & Tanzania safaris in USD for international visitors" : "Safari packages and holiday tours",
     description: international
@@ -24,6 +28,42 @@ export async function generateMetadata({ searchParams }) {
     // Filtered result pages are thin duplicates of the main list
     robots: filtered ? { index: false, follow: true } : undefined,
   }
+}
+
+const SORTS = [
+  { value: "", label: "Recommended" },
+  { value: "price", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
+  { value: "days", label: "Shortest first" },
+]
+
+function sortTrips(list, sort) {
+  const price = (p) => fromPrice(p, "KES") ?? Infinity
+  if (sort === "price") return [...list].sort((a, b) => price(a) - price(b))
+  if (sort === "price-desc") return [...list].sort((a, b) => (fromPrice(b, "KES") ?? 0) - (fromPrice(a, "KES") ?? 0))
+  if (sort === "days") return [...list].sort((a, b) => (getDays(a) ?? 99) - (getDays(b) ?? 99))
+  return list
+}
+
+function FilterGroup({ title, options, current, hrefFor }) {
+  return (
+    <div className="border-t border-gray-200 py-7">
+      <h3 className="mb-4 text-[15px] font-semibold text-gray-900">{title}</h3>
+      <ul className="space-y-2.5">
+        {options.map((o) => {
+          const on = o.value === current
+          return (
+            <li key={o.value || "all"}>
+              <a href={hrefFor(on ? "" : o.value)} aria-current={on ? "true" : undefined} rel="nofollow" className={`flex items-center gap-3 text-[15px] hover:text-orange-600 ${on ? "font-semibold text-orange-600" : "text-gray-600"}`}>
+                <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border text-[10px] leading-none ${on ? "border-orange-600 bg-orange-600 text-white" : "border-gray-300"}`}>{on ? "✓" : ""}</span>
+                {o.label}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
 }
 
 function buildHref(params, changes) {
@@ -40,18 +80,20 @@ export default async function PackagesPage({ searchParams }) {
     days: one(sp.days),
     budget: one(sp.budget),
     category: one(sp.category),
+    sort: SORTS.some((o) => o.value === one(sp.sort)) ? one(sp.sort) : "",
     market: one(sp.market) === "international" ? "international" : "",
   }
   const international = params.market === "international"
 
-  const all = await getPackages()
+  const [all, reviews] = await Promise.all([getPackages(), getTestimonials()])
+  const { count, average } = ratingSummary(reviews)
   const pool = international ? all.filter(isEastAfrica) : all
   const categories = [...new Set(pool.map((p) => String(p.category || "").toLowerCase()).filter(Boolean))].sort()
 
   const dayFilter = DAY_FILTERS.find((f) => f.value === params.days)
   const budgetFilter = BUDGET_FILTERS.find((f) => f.value === params.budget)
 
-  const results = pool.filter((pkg) => {
+  const matches = pool.filter((pkg) => {
     if (!matchesQuery(pkg, params.q)) return false
     if (params.category && String(pkg.category || "").toLowerCase() !== params.category) return false
     if (dayFilter) {
@@ -64,6 +106,9 @@ export default async function PackagesPage({ searchParams }) {
     }
     return true
   })
+  const results = sortTrips(matches, params.sort)
+  const shown = new Set(results.map((p) => p._id))
+  const suggestions = pool.filter((p) => !shown.has(p._id)).slice(0, 4)
 
   const hasFilters = params.q || params.days || params.budget || params.category
 
@@ -79,127 +124,95 @@ export default async function PackagesPage({ searchParams }) {
     })),
   }
 
+  const title = international ? "Safaris for International Visitors" : "Kenya & Tanzania Safari Packages"
+
   return (
-    <div className="min-h-screen">
+    <>
       {!hasFilters && <JsonLd data={itemList} />}
+      <PageHero
+        title={title}
+        text={international ? "Kenya & Tanzania safaris and beach holidays, priced in USD per person." : "Safaris, beach holidays and holidays abroad."}
+        image="/photos/hero-amboseli.webp"
+        position="75% center"
+      />
+      <TripSearch {...params} />
 
-      {/* Hero */}
-      <section className="relative h-96 overflow-hidden">
-        <img src="/maasai-mara-wildlife-safari-scene.png" alt="Maasai Mara safari scene" className="absolute inset-0 w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative z-10 flex items-center justify-center h-full text-center px-4">
-          <div>
-            <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
-              {international ? "Safaris for international visitors" : "Our Packages"}
-            </h1>
-            <p className="text-lg md:text-2xl text-white/90 max-w-2xl mx-auto">
-              {international
-                ? "Kenya & Tanzania safaris and beach holidays. Prices in USD per person."
-                : "Kenya & Tanzania safaris, beach holidays and holidays abroad"}
+      <div className="container-site grid gap-x-16 gap-y-14 pb-20 pt-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <section aria-label="Trips">
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-gray-600">
+            <p>
+              Showing <strong className="text-gray-900">{results.length}</strong> of {pool.length} trips
+              {hasFilters && <a href={buildHref({ market: params.market }, {})} className="ml-4 font-semibold text-orange-600 underline underline-offset-2">Clear filters</a>}
             </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Search + filters: a plain form, so it also works without JavaScript */}
-      <section className="py-8 px-4 bg-white border-b">
-        <form action="/packages" method="get" className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-          {params.market && <input type="hidden" name="market" value={params.market} />}
-          <div className="md:col-span-4">
-            <label htmlFor="q" className="block text-sm font-medium text-gray-700 mb-1">Destination or trip</label>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-              <input
-                id="q"
-                name="q"
-                defaultValue={params.q}
-                placeholder="e.g. Masai Mara, Watamu, Dubai"
-                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-          </div>
-          <div className="md:col-span-2">
-            <label htmlFor="days" className="block text-sm font-medium text-gray-700 mb-1">Days</label>
-            <select id="days" name="days" defaultValue={params.days} className="w-full px-3 py-3 border border-gray-300 rounded-lg bg-white">
-              <option value="">Any length</option>
-              {DAY_FILTERS.map((f) => (
-                <option key={f.value} value={f.value}>{f.label}</option>
+            <nav aria-label="Sort trips" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>Sort by</span>
+              {SORTS.map((o) => (
+                <a key={o.value} href={buildHref(params, { sort: o.value })} rel="nofollow" aria-current={o.value === params.sort ? "true" : undefined} className={o.value === params.sort ? "border-b-2 border-orange-500 font-semibold text-gray-900" : "hover:text-orange-600"}>{o.label}</a>
               ))}
-            </select>
-          </div>
-          <div className="md:col-span-3">
-            <label htmlFor="budget" className="block text-sm font-medium text-gray-700 mb-1">Budget per person</label>
-            <select id="budget" name="budget" defaultValue={params.budget} className="w-full px-3 py-3 border border-gray-300 rounded-lg bg-white">
-              <option value="">Any budget</option>
-              {BUDGET_FILTERS.map((f) => (
-                <option key={f.value} value={f.value}>{f.label}</option>
-              ))}
-            </select>
-          </div>
-          <div className="md:col-span-2">
-            <label htmlFor="category" className="block text-sm font-medium text-gray-700 mb-1">Type</label>
-            <select id="category" name="category" defaultValue={params.category} className="w-full px-3 py-3 border border-gray-300 rounded-lg bg-white">
-              <option value="">All types</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>{categoryLabel(c)}</option>
-              ))}
-            </select>
-          </div>
-          <button type="submit" className="md:col-span-1 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-semibold">
-            Search
-          </button>
-        </form>
-        <div className="max-w-7xl mx-auto mt-4 flex flex-wrap gap-2 text-sm">
-          <a
-            href={buildHref(params, { market: "" })}
-            className={`px-4 py-2 rounded-full border ${!international ? "bg-gray-900 text-white border-gray-900" : "border-gray-300 text-gray-700 hover:bg-gray-50"}`}
-          >
-            All packages (KES)
-          </a>
-          <a
-            href={buildHref(params, { market: "international" })}
-            className={`px-4 py-2 rounded-full border ${international ? "bg-gray-900 text-white border-gray-900" : "border-gray-300 text-gray-700 hover:bg-gray-50"}`}
-          >
-            International visitors (USD)
-          </a>
-          <a href="/residents" className="px-4 py-2 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50">
-            Kenya resident offers
-          </a>
-        </div>
-      </section>
-
-      {/* Results */}
-      <section className="py-12 px-4 bg-gradient-to-b from-pink-50 to-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-8 flex flex-wrap items-center gap-4 justify-between">
-            <p className="text-gray-600">
-              Showing {results.length} of {pool.length} packages
-            </p>
-            {hasFilters && (
-              <a href={buildHref({ market: params.market }, {})} className="text-blue-700 font-medium hover:underline">
-                Clear filters
-              </a>
-            )}
+            </nav>
           </div>
 
           {results.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {results.map((pkg) => (
-                <PackageCard key={pkg._id} pkg={pkg} currency={international ? "USD" : "both"} />
-              ))}
+            <div className="grid gap-[30px] sm:grid-cols-2">
+              {results.map((pkg) => <PackageCard key={pkg._id} pkg={pkg} variant="list" currency={international ? "USD" : "both"} />)}
             </div>
           ) : (
-            <div className="text-center py-12">
-              <p className="text-gray-600 text-lg mb-4">
-                {pool.length === 0 ? "Packages are being updated. Please check back shortly." : "No packages match your search."}
-              </p>
-              <a href="/booking" className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold">
-                Ask us for a custom trip
+            <div className="bg-slate-50 px-6 py-16 text-center">
+              <p className="mb-6 text-lg text-gray-600">{pool.length === 0 ? "Packages are being updated. Please check back shortly." : "No trips match your search. We can design one for you."}</p>
+              <a href="/booking" className="btn-primary">Ask us for a custom trip</a>
+            </div>
+          )}
+        </section>
+
+        <aside className="lg:border-l lg:border-gray-200 lg:pl-9">
+          <h2 className="pb-6 text-xl text-gray-900">Filter by</h2>
+          <FilterGroup
+            title="Prices for"
+            current={params.market}
+            hrefFor={(market) => buildHref(params, { market })}
+            options={[{ value: "international", label: "International visitors (USD)" }]}
+          />
+          <FilterGroup title="Price range" options={BUDGET_FILTERS} current={params.budget} hrefFor={(budget) => buildHref(params, { budget })} />
+          <FilterGroup title="Destinations" options={QUICK_DESTINATIONS} current={params.q} hrefFor={(q) => buildHref(params, { q })} />
+          {categories.length > 1 && (
+            <FilterGroup title="Type of trip" options={categories.map((c) => ({ value: c, label: categoryLabel(c) }))} current={params.category} hrefFor={(category) => buildHref(params, { category })} />
+          )}
+
+          {count > 0 && (
+            <div className="border-t border-gray-200 py-7">
+              <h3 className="mb-5 text-[15px] font-semibold text-gray-900">Reviews</h3>
+              <a href="/testimonials" className="mx-auto block w-fit px-9 py-5 text-center shadow-[0_2px_14px_rgba(0,0,0,0.12)] hover:shadow-lg">
+                <span className="block text-sm font-semibold text-gray-800">Guest rating</span>
+                <span className="my-1.5 flex items-center justify-center gap-2 text-xl font-bold text-gray-900">{average.toFixed(1)} <Stars rating={average} /></span>
+                <span className="text-sm text-gray-600 underline underline-offset-2">Read our {count} review{count > 1 ? "s" : ""}</span>
               </a>
             </div>
           )}
-        </div>
-      </section>
-    </div>
+
+          {suggestions.length > 0 && (
+            <div className="border-t border-gray-200 py-7">
+              <h3 className="mb-6 text-lg font-semibold text-gray-900">You may also like</h3>
+              <ul className="space-y-5">
+                {suggestions.map((p) => {
+                  const currency = international ? "USD" : "KES"
+                  const from = fromPrice(p, currency)
+                  return (
+                    <li key={p._id}>
+                      <a href={packageUrl(p)} className="group flex items-center gap-4">
+                        <img src={sized(coverPhoto(p), 200)} alt="" loading="lazy" className="h-20 w-20 shrink-0 rounded-[3px] object-cover" />
+                        <span className="text-[15px] leading-snug text-gray-900 group-hover:text-orange-600">
+                          {displayName(p)}
+                          {from && <span className="mt-1 block text-sm text-gray-500">From <strong className="text-orange-600">{formatMoney(from, currency)}</strong></span>}
+                        </span>
+                      </a>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
+        </aside>
+      </div>
+    </>
   )
 }

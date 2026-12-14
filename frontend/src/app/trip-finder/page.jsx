@@ -1,5 +1,7 @@
 import { getPackages } from "@/lib/api"
 import { toClientPackage } from "@/lib/packages"
+import { PLAN_TABS } from "@/lib/nav"
+import PageHero from "@/components/layout/PageHero"
 import TripFinder from "@/components/trip-finder/TripFinder"
 
 export const revalidate = 300
@@ -13,12 +15,9 @@ export const metadata = {
 export default async function TripFinderPage() {
   const packages = (await getPackages()).map(toClientPackage)
   return (
-    <div className="min-h-screen bg-gray-50 pt-32 pb-16 px-4">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-3">Find your trip</h1>
-        <p className="text-lg text-gray-600 mb-10">Four quick questions. We&apos;ll show the trips that fit you best.</p>
-        <TripFinder packages={packages} />
-      </div>
-    </div>
+    <>
+      <PageHero title="Find Your Trip" text="Four quick questions. We'll show the trips that fit you best." image="/photos/hero-amboseli.webp" position="70% center" tabs={PLAN_TABS} active="/trip-finder" />
+      <div className="container-site py-16"><TripFinder packages={packages} /></div>
+    </>
   )
 }

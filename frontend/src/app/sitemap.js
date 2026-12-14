@@ -12,6 +12,8 @@ const STATIC_PAGES = [
   { path: "/booking", priority: 0.7, changeFrequency: "monthly" },
   { path: "/trip-finder", priority: 0.6, changeFrequency: "monthly" },
   { path: "/best-time-to-visit", priority: 0.6, changeFrequency: "yearly" },
+  { path: "/destinations", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/faq", priority: 0.6, changeFrequency: "monthly" },
   { path: "/blog", priority: 0.6, changeFrequency: "weekly" },
   { path: "/about", priority: 0.5, changeFrequency: "yearly" },
   { path: "/contact", priority: 0.5, changeFrequency: "yearly" },
