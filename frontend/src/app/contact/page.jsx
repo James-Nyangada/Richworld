@@ -1,9 +1,10 @@
-import { Clock, Mail, MapPin, Phone } from "lucide-react"
+import { Clock, Mail, MapPin, Phone, Share2 } from "lucide-react"
 import { getTestimonials } from "@/lib/api"
 import { ratingSummary } from "@/lib/reviews"
 import { ABOUT_TABS } from "@/lib/nav"
 import { SITE, whatsappLink } from "@/lib/site"
 import PageHero from "@/components/layout/PageHero"
+import { NAMED_SOCIALS } from "@/components/layout/SocialIcons"
 import ContactForm from "@/components/contact/ContactForm"
 import WhatsAppIcon from "@/components/packages/WhatsAppIcon"
 import Stars from "@/components/ui/Stars"
@@ -41,6 +42,13 @@ export default async function ContactPage() {
           </Detail>
           <Detail icon={Mail} title="Email">
             <p><a href={`mailto:${SITE.email}`} data-placement="contact_page" className="hover:text-orange-600">{SITE.email}</a></p>
+          </Detail>
+          <Detail icon={Share2} title="Follow us">
+            {NAMED_SOCIALS.map(({ icon: Icon, href, label, handle }) => (
+              <p key={label}>
+                <a href={href} target="_blank" rel="noopener noreferrer" data-placement="contact_page" aria-label={`${label}: ${handle}`} className="flex items-center gap-2 hover:text-orange-600"><Icon size={16} /> {handle}</a>
+              </p>
+            ))}
           </Detail>
           <Detail icon={MapPin} title="Our office">
             <p>Laxmi Plaza, 3rd floor, room 9</p>

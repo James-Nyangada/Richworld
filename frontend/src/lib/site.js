@@ -25,6 +25,12 @@ export const SITE = {
   replyPromise: "A Richworld travel consultant replies within 24 hours on WhatsApp and email.",
   depositPercent: 20,
   balanceDueDays: 30,
+  // Account names shown next to the social icons. The links themselves are in `social` below.
+  handles: {
+    instagram: "@rich_worldsafaris",
+    facebook: "Rich_africansafaris",
+    tiktok: "@rich_worldsafaris",
+  },
   social: {
     facebook: "https://www.facebook.com/share/1Cn8UzFmVR/?mibextid=wwXIfr",
     x: "https://x.com/rich_safaris",

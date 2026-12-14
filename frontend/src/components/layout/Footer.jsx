@@ -2,7 +2,7 @@ import { ArrowRight, ShieldCheck, Star } from "lucide-react"
 import { SITE, whatsappLink } from "@/lib/site"
 import { FOOTER_COLUMNS } from "@/lib/nav"
 import WhatsAppIcon from "@/components/packages/WhatsAppIcon"
-import { SOCIALS } from "./SocialIcons"
+import { NAMED_SOCIALS, SOCIALS } from "./SocialIcons"
 
 const FACES = ["lioness", "elephant", "giraffe", "cheetah", "buffalo", "impalas"]
 const PAYMENTS = [
@@ -36,6 +36,11 @@ export default function Footer() {
             <ul className="space-y-3.5 text-[15px]">
               <li><a href={`tel:${SITE.phone}`} data-placement="footer" className="hover:text-orange-400">{SITE.phoneDisplay}</a></li>
               <li><a href={`mailto:${SITE.email}`} data-placement="footer" className="break-words hover:text-orange-400">{SITE.email}</a></li>
+              {NAMED_SOCIALS.map(({ icon: Icon, href, label, handle }) => (
+                <li key={label}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}: ${handle}`} className="flex items-center gap-2 hover:text-orange-400"><Icon size={16} /> {handle}</a>
+                </li>
+              ))}
               <li>{SITE.address.street}, {SITE.address.locality}, {SITE.address.countryName}</li>
               <li>{SITE.openingHours}</li>
             </ul>

@@ -1,7 +1,7 @@
 import { Images } from "lucide-react"
 import { SITE } from "@/lib/site"
 import { sized } from "@/lib/photos"
-import { SOCIALS } from "@/components/layout/SocialIcons"
+import { NAMED_SOCIALS } from "@/components/layout/SocialIcons"
 import SectionHeading from "@/components/ui/SectionHeading"
 
 /** Profile cover with the newest gallery photos, laid out like a social feed. */
@@ -10,8 +10,6 @@ export default function Moments({ photos }) {
   const seen = new Set()
   const unique = photos.filter((p) => !seen.has(p.caption) && seen.add(p.caption))
   const shown = [...unique, ...photos.filter((p) => !unique.includes(p))].slice(0, 3)
-  const facebook = SOCIALS.find((s) => s.label === "Facebook")
-  const instagram = SOCIALS.find((s) => s.label === "Instagram")
 
   return (
     <section className="container-site pt-16">
@@ -25,10 +23,10 @@ export default function Moments({ photos }) {
             <span className="absolute -top-8 left-4 flex h-24 w-24 items-center justify-center rounded-full bg-white p-3 shadow-md">
               <img src="/photos/logo.png" alt="" loading="lazy" className="h-auto w-full" />
             </span>
-            <div className="absolute -top-5 right-4 flex gap-3">
-              {[facebook, instagram].map(({ icon: Icon, href, label }) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 bg-white px-4 py-2.5 text-xs font-medium text-gray-900 shadow-md hover:text-orange-600">
-                  <Icon size={14} /> {label}
+            <div className="absolute -top-5 right-4 flex gap-2 sm:gap-3">
+              {NAMED_SOCIALS.map(({ icon: Icon, href, label, handle }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label}: ${handle}`} className="flex items-center gap-2 bg-white px-4 py-3 text-xs font-medium text-gray-900 shadow-md hover:text-orange-600 md:py-2.5">
+                  <Icon size={14} /> <span className="hidden md:inline">{handle}</span>
                 </a>
               ))}
             </div>
