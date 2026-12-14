@@ -54,12 +54,14 @@ export default function Navbar() {
     return () => { document.body.style.overflow = "" }
   }, [menuOpen, searchOpen])
 
-  // The homepage photo has a bright sky (dark text); every other banner is dark (white text)
-  const dark = stuck || pathname === "/"
+  // White text on the shaded banner, dark text on the white bar after scrolling.
+  // Do not base colours on the pathname: pages pre-rendered on Vercel can disagree with the
+  // browser about it, and React then keeps the wrong colour classes.
+  const dark = stuck
   const text = dark ? "text-gray-900" : "text-white"
 
   return (
-    <header className={stuck ? "header-drop fixed inset-x-0 top-0 z-50 bg-white shadow-md" : `absolute inset-x-0 z-50 ${dark ? "" : "border-b border-white/20"}`}>
+    <header className={stuck ? "header-drop fixed inset-x-0 top-0 z-50 bg-white shadow-md" : "absolute inset-x-0 z-50 border-b border-white/20"}>
       <div className={`container-site flex items-center justify-between gap-3 ${stuck ? "h-[72px]" : "h-[92px]"}`}>
         <a href="/" aria-label="Richworld Safaris home" className="shrink-0">
           <img src="/photos/logo.png" alt="Richworld Safaris" width="445" height="250" className={`w-auto ${stuck ? "h-12" : "h-14 sm:h-[68px]"} ${dark ? "" : "brightness-0 invert"}`} />

@@ -4,8 +4,8 @@ import { useEffect, useState } from "react"
 import { Clock3, ShieldCheck, Star } from "lucide-react"
 
 const SLIDES = [
-  { src: "/photos/hero-amboseli.webp", position: "70% center", alt: "Elephant walking below Mount Kilimanjaro in Amboseli" },
   { src: "/photos/hero-cruiser.webp", position: "center 60%", alt: "Richworld Safaris Land Cruiser on the Masai Mara plains" },
+  { src: "/photos/hero-amboseli.webp", position: "70% center", alt: "Elephant walking below Mount Kilimanjaro in Amboseli" },
   { src: "/photos/hero-elephants.webp", position: "center", alt: "Two elephants crossing the savannah" },
 ]
 
@@ -48,8 +48,8 @@ export default function Hero({ average = null }) {
           />
         ) : null
       )}
-      {/* Light veil keeps the dark menu readable on every photo */}
-      <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-white/90 via-white/55 to-transparent" />
+      {/* Dark shade keeps the white menu readable on every photo */}
+      <div className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black/80 via-black/60 via-45% to-transparent" />
 
       <div className="container-site relative h-full">
         <a href="/trip-finder" className="btn-header absolute right-4 top-[112px] bg-gray-900 hover:bg-orange-600 md:top-[130px]">Find my trip</a>
