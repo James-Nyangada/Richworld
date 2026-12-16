@@ -1,4 +1,5 @@
 import { SITE } from "@/lib/site"
+import PaymentLogos from "@/components/PaymentLogos"
 
 /** Reply promise and what happens after a quote request. Server-safe. */
 export default function NextSteps({ compact = false }) {
@@ -22,12 +23,9 @@ export default function NextSteps({ compact = false }) {
           </li>
         ))}
       </ol>
-      <div className="flex flex-wrap items-center gap-3 mt-5 pt-4 border-t border-gray-200 text-sm font-bold text-gray-500">
+      <div className="flex flex-wrap items-center gap-3 mt-5 pt-4 border-t border-gray-200 text-sm text-gray-500">
         <span className="font-medium">We accept:</span>
-        <span className="italic text-blue-900">VISA</span>
-        <span className="text-orange-600">Mastercard</span>
-        <span className="text-sky-600">pesapal</span>
-        <span className="text-green-700">M-PESA</span>
+        <PaymentLogos chipClassName="border border-gray-200" />
       </div>
     </div>
   )

@@ -3,14 +3,9 @@ import { SITE, whatsappLink } from "@/lib/site"
 import { FOOTER_COLUMNS } from "@/lib/nav"
 import WhatsAppIcon from "@/components/packages/WhatsAppIcon"
 import { NAMED_SOCIALS, SOCIALS } from "./SocialIcons"
+import PaymentLogos from "@/components/PaymentLogos"
 
 const FACES = ["lioness", "elephant", "giraffe", "cheetah", "buffalo", "impalas"]
-const PAYMENTS = [
-  ["VISA", "italic text-blue-900"],
-  ["Mastercard", "text-orange-700"],
-  ["pesapal", "text-sky-700"],
-  ["M-PESA", "text-green-700"],
-]
 
 export default function Footer() {
   return (
@@ -84,11 +79,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <ul className="mt-12 flex flex-wrap gap-2" aria-label="Payment methods">
-          {PAYMENTS.map(([name, cls]) => (
-            <li key={name} className={`rounded-[3px] bg-white px-3 py-1.5 text-xs font-extrabold ${cls}`}>{name}</li>
-          ))}
-        </ul>
+        <PaymentLogos className="mt-12" />
 
         <div className="flex flex-col items-center justify-between gap-5 pb-24 pt-8 text-sm md:pb-8 lg:flex-row">
           <p suppressHydrationWarning>© {new Date().getFullYear()} <a href="/" className="text-orange-400">Richworld Safaris</a>. All rights reserved.</p>
@@ -103,7 +94,7 @@ export default function Footer() {
           </ul>
           <p className="flex flex-wrap justify-center gap-x-5 gap-y-1">
             <a href="/privacy" className="hover:text-orange-400">Privacy policy</a>
-            <span>Designed by <a href="https://estetica-agency.com" className="hover:text-orange-400">Estetica Agency</a></span>
+            <span>Designed by <a href="https://jam3s.netlify.app/" target="_blank" rel="noopener noreferrer" className="hover:text-orange-400">James Nyangada</a></span>
           </p>
         </div>
       </div>
